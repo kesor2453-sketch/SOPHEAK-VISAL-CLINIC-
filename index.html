@@ -335,10 +335,11 @@ function renderDay(){
   const d=ds(day);$('dLbl').textContent=DW[day.getDay()]+' '+day.getDate()+' '+MN[day.getMonth()]+' '+day.getFullYear()+(d===ds(new Date())?' · ថ្ងៃនេះ':'');$('dLbl').style.color=day.getDay()%6===0?'#e53935':'';$('dPick').value=d;
   const m={};S.depts.forEach(D=>D.cols.forEach(c=>{if(!m[c.id])m[c.id]=c}));const UC=Object.keys(m).map(k=>m[k]).sort((a,b)=>ord(a)-ord(b));
   const cols=D=>UC.map(c=>D.cols.some(x=>x.id===c.id)?'<div class="dcol" data-l="'+esc(c.label)+'"><div class="ppl">'+(nsort(get(d,D.id,c.id)).map(n=>pill(D,n)).join('')||'<span style="color:#c3c9d3">—</span>')+'</div>'+noteBadge(d,D.id,c.id)+'</div>':'<div class="dcol na"></div>').join('');
+  const colsB=b=>UC.map(c=>{const DS=b.ds.filter(D=>D.cols.some(x=>x.id===c.id));return DS.length?'<div class="dcol" data-l="'+esc(c.label)+'"><div class="ppl">'+(DS.map(D=>nsort(get(d,D.id,c.id)).map(n=>pill(D,n)).join('')).join('')||'<span style="color:#c3c9d3">—</span>')+'</div>'+DS.map(D=>noteBadge(d,D.id,c.id)).join('')+'</div>':'<div class="dcol na"></div>'}).join('');
   const mv=key=>'<span class="mv no-p"><b data-up="'+key+'">▲</b><b data-dn="'+key+'">▼</b></span>';
   const hd=(b,D,first)=>'<div class="dh" style="background:'+D.color+'">'+(first?'<span class="grip no-p" title="ទាញដើម្បីផ្លាស់ទី">⋮⋮</span>':'<span class="no-p" style="width:14px"></span>')+'<span style="flex:1">'+D.icon+' '+esc(D.name)+'</span>'+(first?mv(b.key):'')+'</div>';
   $('dGrid').innerHTML='<div class="dhd"><div class="dhsp"></div><div class="dcols">'+UC.map(c=>'<div class="dcol dhc">'+esc(c.label)+'</div>').join('')+'</div></div>'+
-    blocks().map(b=>'<div class="dept dr" draggable="true" data-id="'+b.key+'">'+(b.ds.length===1?hd(b,b.ds[0],1)+'<div class="dcols">'+cols(b.ds[0])+'</div>':'<div class="dsubs">'+b.ds.map((D,k)=>'<div class="dsub">'+hd(b,D,k===0)+'<div class="dcols">'+cols(D)+'</div></div>').join('')+'</div>')+'</div>').join('');
+    blocks().map(b=>'<div class="dept dr" draggable="true" data-id="'+b.key+'">'+(b.ds.length===1?hd(b,b.ds[0],1)+'<div class="dcols">'+cols(b.ds[0])+'</div>':'<div class="dh" style="background:'+b.ds[0].color+'"><span class="grip no-p" title="ទាញដើម្បីផ្លាស់ទី">⋮⋮</span><span style="flex:1">'+bName(b)+'</span>'+mv(b.key)+'</div><div class="dcols">'+colsB(b)+'</div>')+'</div>').join('');
   eqPillsD();
 }
 let dragId=null;const dg=$('dGrid');
