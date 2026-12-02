@@ -865,9 +865,21 @@ function renderEdit(){const box=$('eCard');if(!box)return;
 const hhmm=ms=>new Date(ms).toLocaleTimeString('en-GB',{timeZone:'Asia/Phnom_Penh',hour:'2-digit',minute:'2-digit'});
 const hrsM=m=>Math.floor(m/60)+'h'+p2(m%60);const hrsF=ms=>hrsM(Math.round(ms/60000));
 const ATTM={},attSubs={};
-function watchAtt(y,m){if(!USE_FB)return;const ym=y+'-'+p2(m);if(attSubs[ym])return;const nx=new Date(y,m,1),pv=new Date(y,m-2,1);
+function watchAtt(y,m){loadScan();if(!USE_FB)return;const ym=y+'-'+p2(m);if(attSubs[ym])return;const nx=new Date(y,m,1),pv=new Date(y,m-2,1);
   attSubs[ym]=onSnapshot(query(collection(DB,'deptCheckins'),where('d','>=',pv.getFullYear()+'-'+p2(pv.getMonth()+1)+'-20'),where('d','<=',nx.getFullYear()+'-'+p2(nx.getMonth()+1)+'-02')),
     snap=>{ATTM[ym]=snap.docs.map(q=>{const x=q.data();return{t:x.t,d:x.d,dp:x.dp,n:x.n,ts:x.at||(x.ts&&x.ts.toMillis?x.ts.toMillis():null)}}).filter(x=>x.ts);if(mview==='staff'&&pShow)renderMonth()},()=>{})}
+/* ម៉ោងចូល/ចេញពីប្រព័ន្ធ scan-in-out (Firestore project scan-in-out-7b5e6, អានបានសាធារណៈ) — ផ្គូផ្គងតាមឈ្មោះបុគ្គលិក */
+let scanAt=0;
+async function loadScan(){if(Date.now()-scanAt<60000)return;scanAt=Date.now();try{
+  const B='https://firestore.googleapis.com/v1/projects/scan-in-out-7b5e6/databases/(default)/documents/';
+  const all=async c=>{let o=[],pt='';do{const r=await fetch(B+c+'?pageSize=300'+(pt?'&pageToken='+encodeURIComponent(pt):''));if(!r.ok)throw 0;const j=await r.json();o=o.concat(j.documents||[]);pt=j.nextPageToken||''}while(pt);return o};
+  const fv=f=>f==null?null:('integerValue' in f?+f.integerValue:'doubleValue' in f?f.doubleValue:'stringValue' in f?f.stringValue:'booleanValue' in f?f.booleanValue:null);
+  const st={};(await all('staff')).forEach(d=>{st[d.name.split('/').pop()]=fv((d.fields||{}).name)});
+  const nz=x=>String(x||'').toLowerCase().replace(/\bdr\b\.?/g,'').split(/[^a-z0-9\u1780-\u17ff]+/).filter(Boolean).sort().join(' ');
+  const idx={};S.depts.forEach(D=>(S.staff[D.id]||[]).forEach(s=>{const k=nz(s.n);if(k&&(!idx[k]||D.id==='doctor'))idx[k]=[D.id,s.n]}));
+  const ev=[];(await all('shifts')).forEach(d=>{const F=d.fields||{};if(fv(F.deleted))return;const m=idx[nz(st[fv(F.staffId)])];if(!m)return;const i=fv(F.inTs),o=fv(F.outTs);
+    if(i)ev.push({t:'in',d:ppDate(i),dp:m[0],n:m[1],ts:i});if(o)ev.push({t:'out',d:ppDate(o),dp:m[0],n:m[1],ts:o})});
+  ATTM.scan=ev;if(mview==='staff'&&pShow)renderMonth()}catch(e){}}
 const PPOFF=7*36e5,ppDate=ms=>{const t=new Date(ms+PPOFF);return t.getUTCFullYear()+'-'+p2(t.getUTCMonth()+1)+'-'+p2(t.getUTCDate())};
 const dayMs=d=>{const q=d.split('-');return Date.UTC(+q[0],+q[1]-1,+q[2])-PPOFF},nextD=d=>ppDate(dayMs(d)+864e5);
 const stOf=(dp,nm)=>((S.staff[dp]||[]).find(x=>x.n===nm)||{}).st||'07:00';
