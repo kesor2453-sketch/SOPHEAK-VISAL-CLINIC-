@@ -101,7 +101,7 @@ select.rs{font-family:inherit;padding:2px 4px;border-radius:6px;border:1px solid
 .cibox label.fl{display:flex;flex-direction:column;font-size:12px;color:var(--sub);gap:4px;margin-top:10px}
 .cibox select,.cibox input{padding:11px;border:1px solid var(--line);border-radius:10px;font-family:inherit;font-size:16px;background:#fff;color:var(--ink);width:100%}
 .cibox{max-width:420px;margin:24px auto;background:#fff;border-radius:16px;padding:20px;box-shadow:var(--sh)}
-#ciApp{display:none}body.ci #app,body.ci .toast,body.ci .dlg{display:none!important}body.ci #ciApp{display:block;padding:0 14px}
+#meApp{display:none}body.me #app,body.me .toast,body.me .dlg{display:none!important}body.me #meApp{display:block;padding:12px 14px;max-width:560px;margin:0 auto}.mer{display:flex;gap:10px;align-items:center;padding:9px 12px;border-radius:10px;background:#fff;border:1px solid var(--line);margin-bottom:6px}.mer.td{border:2px solid #e5484d;background:#fff5f5}.mer.pa{opacity:.5}.mer b{min-width:92px}.mer span.sh{padding:2px 10px;border-radius:99px;font-weight:600;font-size:14px}#ciApp{display:none}body.ci #app,body.ci .toast,body.ci .dlg{display:none!important}body.ci #ciApp{display:block;padding:0 14px}
 .gc{min-height:26px;min-width:44px;padding:2px 5px;border-radius:6px;font-weight:700;font-size:11.5px;white-space:nowrap;display:flex;align-items:center;justify-content:center}
 .mc:focus{outline:2px solid var(--brand);outline-offset:1px}.mc{scroll-margin-left:150px}
 .pp{border-radius:9px;padding:5px 11px;box-shadow:0 1px 2px rgba(20,25,40,.12)}.pp small{color:inherit;opacity:.8}
@@ -132,7 +132,7 @@ select.rs{font-family:inherit;padding:2px 4px;border-radius:6px;border:1px solid
 </div><div id="mVBar" class="no-p"><span id="mViews" class="mvs"><button class="btn" id="mv1" data-v="day" draggable="true" title="ទាញដើម្បីប្ដូរលំដាប់">មើលតាមថ្ងៃ (រាយឈ្មោះ)</button><button class="btn" id="mv2" data-v="staff" draggable="true" title="ទាញដើម្បីប្ដូរលំដាប់">បំពេញវេន (តាមបុគ្គលិក)</button><button class="btn" id="mv3" data-v="grid" draggable="true" title="ទាញដើម្បីប្ដូរលំដាប់">កាឡោនដើម (ទាំងអស់)</button><span id="mvArrows" class="no-p"><button class="btn" data-vmove="-1" title="រំកិលទៅមុខ">◀</button><button class="btn" data-vmove="1" title="រំកិលទៅក្រោយ">▶</button></span></span></div>
 <div id="mWrap"></div></div></div>
 
-<div class="pn" id="p-staff"><div class="card"><div class="ch"><b>គ្រប់គ្រងផ្នែក</b><button class="btn" type="button" id="depEditBtn"></button></div>
+<div class="pn" id="p-staff"><div class="card"><div class="ch"><b>គ្រប់គ្រងផ្នែក</b><span style="display:flex;gap:6px"><button class="btn" type="button" id="killOld" title="បិទ tab/app កំណែចាស់ៗទាំងអស់ ដែលបើកនៅលើឧបករណ៍ផ្សេង">🔒 បិទកំណែចាស់</button><button class="btn" type="button" id="depEditBtn"></button></span></div>
 <div class="names" id="depList"></div>
 <form class="add" id="depForm"><input id="depIcon" placeholder="😀" style="flex:0 0 60px;text-align:center"><input id="depName" placeholder="ឈ្មោះផ្នែកថ្មី — ឧ. Lab, ឱសថស្ថាន">
 <input type="color" id="depColor" value="#2f6fed" style="flex:0 0 46px;padding:2px"><button class="btn p">+ បន្ថែមផ្នែក</button></form></div>
@@ -147,7 +147,7 @@ select.rs{font-family:inherit;padding:2px 4px;border-radius:6px;border:1px solid
 
 
 <div class="pn" id="p-count"><div class="card"><div class="nav"><button class="btn" id="cPrev">‹</button><div class="lbl" id="cLbl"></div><button class="btn" id="cNext">›</button></div><div id="cWrap"></div></div></div>
-<div class="pn" id="p-edit"><div class="card" id="eCard"></div></div><div class="pn" id="p-qr"><div class="card"><div class="ch"><b>📲 QR ចុះវត្តមាន <small>(ម៉ោងចូល / ចេញ)</small></b></div><div id="qrBox"></div></div></div></div><div id="ciApp"><div class="cibox"><h2 style="margin:0 0 4px" id="ciTitle">⏱️ ចុះវត្តមាន</h2><div style="color:var(--sub);font-size:12.5px;margin-bottom:12px" id="ciNow"></div>
+<div class="pn" id="p-edit"><div class="card" id="eCard"></div></div><div class="pn" id="p-qr"><div class="card"><div class="ch"><b>📲 QR ចុះវត្តមាន <small>(ម៉ោងចូល / ចេញ)</small></b></div><div id="qrBox"></div></div></div></div><div id="meApp"></div><div id="ciApp"><div class="cibox"><h2 style="margin:0 0 4px" id="ciTitle">⏱️ ចុះវត្តមាន</h2><div style="color:var(--sub);font-size:12.5px;margin-bottom:12px" id="ciNow"></div>
 <label class="fl" id="ciDeptLbl">ផ្នែក<select id="ciDept"></select></label><label class="fl">ឈ្មោះ<select id="ciName"></select></label>
 <div id="ciCodeBox" style="display:none;margin-top:10px"><label class="fl">🔑 កូដផ្ទាល់ខ្លួន (បញ្ចូលតែលើឧបករណ៍ថ្មី)<input id="ciCode" autocomplete="off" style="text-transform:uppercase"></label></div>
 <div id="ciBell" style="margin-top:10px"></div>
@@ -158,11 +158,11 @@ select.rs{font-family:inherit;padding:2px 4px;border-radius:6px;border:1px solid
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {initializeFirestore,persistentLocalCache,doc,setDoc,onSnapshot,collection,addDoc,query,where,serverTimestamp,getDoc,getDocs} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {initializeFirestore,persistentLocalCache,doc,setDoc,onSnapshot,collection,addDoc,query,where,serverTimestamp,getDoc,getDocs,updateDoc,getDocFromServer} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const cfg={apiKey:"AIzaSyBdzGaQHj_lRdLARHAIruY-Ha_USzKMiwk",authDomain:"sopheak-visal-clinic.firebaseapp.com",projectId:"sopheak-visal-clinic",storageBucket:"sopheak-visal-clinic.firebasestorage.app",messagingSenderId:"89092779964",appId:"1:89092779964:web:775cb69d9f88580ddd45b9"};
 const USE_FB=cfg.apiKey.indexOf('PASTE')!==0, LS='deptScheduleApp_v1';
 const DB=USE_FB?initializeFirestore(initializeApp(cfg),{localCache:persistentLocalCache()}):null,ref=USE_FB?doc(DB,'deptSchedule','main'):null;
-const CI=new URLSearchParams(location.search).get('ci')==='1';if(CI)document.body.classList.add('ci');if(CI)try{const u=location.href,ic="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#2f6fed"/><text x="50" y="68" font-size="60" text-anchor="middle">⏱</text></svg>'),m={name:'ចុះវត្តមាន',short_name:'វត្តមាន',start_url:u,scope:location.origin+location.pathname,display:'standalone',background_color:'#f4f6f9',theme_color:'#2f6fed',icons:[{src:ic,sizes:'any',type:'image/svg+xml'}]},l=document.createElement('link');l.rel='manifest';l.href=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:'application/manifest+json'}));document.head.appendChild(l)}catch(e){}
+const ME=new URLSearchParams(location.search).get('me')||'';if(ME)document.body.classList.add('me');const CI=new URLSearchParams(location.search).get('ci')==='1';if(CI)document.body.classList.add('ci');if(CI)try{const u=location.href,ic="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#2f6fed"/><text x="50" y="68" font-size="60" text-anchor="middle">⏱</text></svg>'),m={name:'ចុះវត្តមាន',short_name:'វត្តមាន',start_url:u,scope:location.origin+location.pathname,display:'standalone',background_color:'#f4f6f9',theme_color:'#2f6fed',icons:[{src:ic,sizes:'any',type:'image/svg+xml'}]},l=document.createElement('link');l.rel='manifest';l.href=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:'application/manifest+json'}));document.head.appendChild(l)}catch(e){}
 
 const MN=['មករា','កុម្ភៈ','មីនា','មេសា','ឧសភា','មិថុនា','កក្កដា','សីហា','កញ្ញា','តុលា','វិច្ឆិកា','ធ្នូ'];
 const DW=['អាទិត្យ','ចន្ទ','អង្គារ','ពុធ','ព្រហស្បតិ៍','សុក្រ','សៅរ៍'];
@@ -186,10 +186,14 @@ const col=(dp,n)=>{let s=(S.staff[dp]||[]).find(x=>x.n===n);if(!s&&sibHas(dp,n))
 const ink=h=>{const m=/^#(..)(..)(..)$/.exec(h);if(!m)return '#1c2430';return (.299*parseInt(m[1],16)+.587*parseInt(m[2],16)+.114*parseInt(m[3],16))>150?'#1c2430':'#fff'};
 const nmSt=(dp,n)=>{const c=col(dp,n);return c?'background:'+c+';color:'+ink(c)+';border-color:'+c:''};
 const pill=(D,n,x,at)=>{const c=col(D.id,n);return '<span class="pp"'+(at?' '+at:'')+' style="'+(c?'background:'+c+';color:'+ink(c):'background:'+D.color+'1f')+'">'+lab(D.id,n)+(x||'')+'</span>'};
-function save(){if(CI)return;if(USE_FB){try{const kb=Math.round(new Blob([JSON.stringify(S)]).size/1024);if(kb>850)toast('⚠ ទិន្នន័យធំ '+kb+' KB (ជិតកំណត់ 1024 KB)')}catch(e){}{let ok=0;setTimeout(()=>{if(!ok)toast('⚠ មិនទាន់ផ្ញើទៅ server (អ៊ីនធឺណិត/Rules?) — ឧបករណ៍ផ្សេងមិនទាន់ឃើញ',12000)},6000);setDoc(ref,S).then(()=>{ok=1;toast('☁ រក្សាទុកលើ server រួចរាល់ ✓')}).catch(e=>{let kb='?';try{kb=Math.round(new Blob([JSON.stringify(S)]).size/1024)}catch(_){}toast('⚠ មិនអាចរក្សាទុក ('+kb+' KB)៖ '+(e.code||'')+' '+e.message,12000)})}}else try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){toast('⚠ '+e.message)}}
+const BUILD='20261212b';let STALE=false;let LAST={};const snapK=()=>{const o={};Object.keys(S).forEach(k=>o[k]=JSON.stringify(S[k]));return o};
+/* សរសេរតែផ្នែក (key) ណាដែលបានកែប៉ុណ្ណោះ — ការពារឧបករណ៍ផ្សេងដែលទិន្នន័យចាស់ សរសេរជាន់លើផ្នែក/បុគ្គលិកថ្មី */
+function wr(){const cur=snapK(),ch={};Object.keys(cur).forEach(k=>{if(LAST[k]!==cur[k])ch[k]=S[k]});LAST=cur;if(!Object.keys(ch).length)return Promise.resolve();return updateDoc(ref,ch).catch(e=>{if(e&&e.code==='not-found')return setDoc(ref,S);throw e})}
+function save(){if(CI||ME||STALE)return;if(USE_FB){try{const kb=Math.round(new Blob([JSON.stringify(S)]).size/1024);if(kb>850)toast('⚠ ទិន្នន័យធំ '+kb+' KB (ជិតកំណត់ 1024 KB)')}catch(e){}{let ok=0;setTimeout(()=>{if(!ok)toast('⚠ មិនទាន់ផ្ញើទៅ server (អ៊ីនធឺណិត/Rules?) — ឧបករណ៍ផ្សេងមិនទាន់ឃើញ',12000)},6000);wr().then(()=>{ok=1;toast('☁ រក្សាទុកលើ server រួចរាល់ ✓')}).catch(e=>{let kb='?';try{kb=Math.round(new Blob([JSON.stringify(S)]).size/1024)}catch(_){}toast('⚠ មិនអាចរក្សាទុក ('+kb+' KB)៖ '+(e.code||'')+' '+e.message,12000)})}}else try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){toast('⚠ '+e.message)}}
 function toast(m,ms){const t=$('toast');t.textContent=m;t.classList.add('s');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('s'),ms||2000)}
 
-function load(d){const mig=!d.v;try{Object.keys(d.sched||{}).forEach(k=>Object.keys(d.sched[k]||{}).forEach(c=>{const v=d.sched[k][c];if(Array.isArray(v)&&v.length>1)d.sched[k][c]=v.filter((x,i)=>v.indexOf(x)===i)}))}catch(e){}S={...d,v:2,depts:d.depts||DEF(),staff:d.staff||{},sched:d.sched||{},log:d.log||[],notes:d.notes||{},pcols:d.pcols||null,fxm:d.fxm||{},fxMonths:d.fxMonths||[],fxs:d.fxs||{},pv:d.pv||{},last:d.last||['Dr.Ka Seyla'],pin:d.pin||'',clinic:null,imp:d.imp||{map:{},auto:false}};
+function load(d){if(d.minBuild&&d.minBuild>BUILD){STALE=true;const b=document.body;if(!document.getElementById('staleBar')){const x=document.createElement('div');x.id='staleBar';x.style.cssText='position:fixed;inset:0;z-index:99999;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-size:18px;text-align:center;padding:20px';x.innerHTML='⚠ ទំព័រនេះជាកំណែចាស់ — ត្រូវផ្ទុកឡើងវិញ<br><button style=\"font-size:18px;padding:10px 22px\" onclick=\"location.href=location.pathname+\'?v=\'+Date.now()\">🔄 ផ្ទុកឡើងវិញ</button>';b.appendChild(x)}return}
+  const mig=!d.v;LAST={};Object.keys(d).forEach(k=>LAST[k]=JSON.stringify(d[k]));try{Object.keys(d.sched||{}).forEach(k=>Object.keys(d.sched[k]||{}).forEach(c=>{const v=d.sched[k][c];if(Array.isArray(v)&&v.length>1)d.sched[k][c]=v.filter((x,i)=>v.indexOf(x)===i)}))}catch(e){}S={...d,v:2,depts:d.depts||DEF(),staff:d.staff||{},sched:d.sched||{},log:d.log||[],notes:d.notes||{},pcols:d.pcols||null,fxm:d.fxm||{},fxMonths:d.fxMonths||[],fxs:d.fxs||{},pv:d.pv||{},last:d.last||['Dr.Ka Seyla'],pin:d.pin||'',clinic:null,imp:d.imp||{map:{},auto:false}};
   try{S.imp=S.imp||{map:{},auto:false};if(!S.imp.cl&&S.depts.some(D=>D.id==='doctor')){const nms=new Set((S.staff.doctor||[]).map(x=>String(x.n).trim().toLowerCase()));
     S.depts.forEach(D=>{if(D.id!=='doctor')S.staff[D.id]=(S.staff[D.id]||[]).filter(x=>!nms.has(String(x.n).trim().toLowerCase()))});
     Object.keys(S.sched).forEach(dt=>Object.keys(S.sched[dt]||{}).forEach(k=>{const dp=k.split('__')[0],v=S.sched[dt][k];if(dp==='doctor'||!Array.isArray(v))return;S.sched[dt][k]=v.filter(n=>!nms.has(String(n).trim().toLowerCase()))}));
@@ -309,7 +313,7 @@ function runPrint(html,ori){const ps=$('psheet'),O=ori||ORI;ps.innerHTML=html;
   const LS=O==='landscape';ps.querySelectorAll('.psd').forEach(b=>{b.style.width=LS?'1020px':'';const h=b.offsetHeight,T=LS?700:1000,sw=b.scrollWidth,WW=LS?1020:700;if(b.classList.contains('dmo')){b.style.width='max-content';const w2=b.offsetWidth,h2=b.offsetHeight;b.style.zoom=Math.min(2.5,WW/w2,T/h2)*.97}else if(h>T)b.style.zoom=Math.max(T/h,.45);else{b.style.display='flex';b.style.flexDirection='column';b.style.height=T+'px'}});
   const clean=()=>{document.body.classList.remove('psp');ps.innerHTML='';st.remove();removeEventListener('afterprint',clean)};
   addEventListener('afterprint',clean);print()}
-function renderAll(){sortStaff();fillSel();renderDay();renderMonth();renderStaff();renderCount();renderEdit();renderQR()}
+function renderAll(){if(ME){renderMe();return}sortStaff();fillSel();renderDay();renderMonth();renderStaff();renderCount();renderEdit();renderQR()}
 
 /* ---------- shift column toggle (afternoon) ---------- */
 const noonBtnG=L=>{L=L.filter(D=>D.id==='eye'||D.id==='dental');return L.length?noonBtnG0(L):''};
@@ -625,7 +629,7 @@ function spvApply(data,o){const D=dept(o.dp);if(!D)return 0;let ch=0;if(o.syncSt
       if(res.length!==cur.length||res.some(x=>!cur.includes(x))){setL(r.Date,D.id,c,res);ch++}})});
   return ch}
 function spvHash(d){const t=JSON.stringify(d.scheduleAll||[])+JSON.stringify(d.columnsByMonth||{});let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return h+':'+t.length}
-function spvAutoStart(){if(!USE_FB||CI||spvUnsub||!S.imp||!S.imp.auto)return;
+function spvAutoStart(){if(!USE_FB||CI||ME||spvUnsub||!S.imp||!S.imp.auto)return;
   spvUnsub=onSnapshot(spvRef(),snap=>{if(!snap.exists()||!S.imp||!S.imp.auto)return;const d=snap.data(),h=spvHash(d);if(S.imp.h===h)return;
     const dp=dept('doctor')?'doctor':(S.imp.dp||'doctor'),ch=spvApply(d,{dp,months:spvMonths(d,'fut'),mode:'replace'});S.imp.h=h;save();if(ch){renderAll();toast('⬇ បានធ្វើសមកាលកម្មវេនពី SPV ('+ch+' ក្រឡា)')}},()=>{})}
 async function openSpv(){
@@ -728,7 +732,7 @@ $('depList').onclick=e=>{if(!eDep)return;const id=e.target.dataset.del;
   save();renderAll();toast('លុបផ្នែករួចរាល់ ✓')};
 $('depForm').onsubmit=e=>{e.preventDefault();const n=$('depName').value.trim();if(!n){toast('សូមបញ្ចូលឈ្មោះផ្នែក');return}
   const id='d'+Date.now();S.depts.push({id,name:n,icon:$('depIcon').value.trim()||'🏥',color:$('depColor').value,cols:cols2()});S.staff[id]=[];
-  staffDept=id;$('depName').value='';$('depIcon').value='';save();renderAll();toast('បន្ថែមផ្នែករួចរាល់ ✓')};
+  staffDept=id;$('depName').value='';$('depIcon').value='';save();renderAll();toast('បន្ថែមផ្នែករួចរាល់ ✓');if(USE_FB)setTimeout(()=>getDocFromServer(ref).then(x=>{const ok=((x.data()||{}).depts||[]).some(q=>q.id===id);toast(ok?'☁ ផ្នែក "'+n+'" នៅលើ server ហើយ ✓':'⚠ ផ្នែក "'+n+'" មិនទាន់នៅលើ server!',9000)}).catch(e=>toast('⚠ ពិនិត្យ server មិនបាន៖ '+(e.code||e.message),9000)),2500)};
 const rolesOf=(dp,cur)=>{const D=dept(dp),r=[...((D&&D.roles)||[])];if(cur&&!r.includes(cur))r.push(cur);return r};
 const roleSel=(dp,s,i)=>'<select class="rs" data-rs="'+i+'"><option value="">— គ្មានតួនាទី —</option>'+rolesOf(dp,s.r).map(r=>'<option value="'+esc(r)+'"'+(r===s.r?' selected':'')+'>'+esc(r)+'</option>').join('')+'</select>';
 $('rBox').onsubmit=e=>{e.preventDefault();const v=$('rNew').value.trim(),D=dept(staffDept);if(!v||!D)return;D.roles=D.roles||[];if(!D.roles.includes(v))D.roles.push(v);save();renderStaff();toast('បន្ថែមតួនាទីរួចរាល់ ✓')};
@@ -769,7 +773,7 @@ function fxRun(pl){S.fxMonths=pl.months;S.fxm=S.fxm||{};(pl.sk||[]).forEach(o=>f
     const k=key(dp,cid),a=S.fxm[d]&&S.fxm[d][k];if(a){const b=a.filter(x=>x!==n);if(b.length)S.fxm[d][k]=b;else{delete S.fxm[d][k];if(!Object.keys(S.fxm[d]).length)delete S.fxm[d]}}});
   pl.add.forEach(o=>{const d=o[0],dp=o[1],cid=o[2],n=o[3],l=get(d,dp,cid);if(!l.includes(n))setL(d,dp,cid,l.concat(n));const k=key(dp,cid),m=S.fxm[d]=S.fxm[d]||{};if(!(m[k]||[]).includes(n))m[k]=(m[k]||[]).concat(n)})}
 let fxHealAt=0;
-function fxHeal(){if(CI||Date.now()-fxHealAt<8000)return;fxHealAt=Date.now();try{const pl=fxPlan();if(pl.add.length||pl.rem.length){fxRun(pl);save();renderAll()}}catch(e){}}
+function fxHeal(){if(CI||ME||Date.now()-fxHealAt<8000)return;fxHealAt=Date.now();try{const pl=fxPlan();if(pl.add.length||pl.rem.length){fxRun(pl);save();renderAll()}}catch(e){}}
 function fxAuto(){const pl=fxPlan();if(pl.add.length||pl.rem.length){fxRun(pl);toast('កែតាមកាឡោនដែរ ✓ +'+pl.add.length+' / −'+pl.rem.length)}}
 const fxxSel={};
 const fxExLbl=(D,x)=>{const k=x.indexOf('|');return k<0?fmtD(x):fmtD(x.slice(0,k))+' · '+((D.cols.find(c=>c.id===x.slice(k+1))||{}).label||'')};
@@ -806,7 +810,7 @@ function renderStaff(){sortStaff();renderDeps();
   const RD=dept(staffDept);
   $('rBox').innerHTML=(RD&&eStf)?'<div style="font-size:12px;color:var(--sub);margin:6px 0 4px">តួនាទីក្នុងផ្នែកនេះ (សម្រាប់ជ្រើសក្នុង Dropdown)</div><div class="names" style="margin:4px 0">'+((RD.roles||[]).map((r,i)=>'<span class="nm">'+esc(r)+' <span class="x" data-rx="'+i+'">×</span></span>').join('')||'<span style="color:var(--sub)">មិនទាន់មានតួនាទី</span>')+'</div><form class="add" id="rForm" style="margin-bottom:10px"><input id="rNew" placeholder="តួនាទីថ្មី — ឧ. ប្រធានវេន"><button class="btn p">+ តួនាទី</button></form>':'';
   $('sRole').innerHTML='<option value="">— តួនាទី (ស្រេចចិត្ត) —</option>'+rolesOf(staffDept,'').map(r=>'<option value="'+esc(r)+'">'+esc(r)+'</option>').join('');
-  $('sNames').innerHTML=l.length?l.map((s,i)=>'<span class="nm" data-i="'+i+'" style="'+nmSt(staffDept,s.n)+'">'+(rEdit===i?esc(s.n)+' '+roleSel(staffDept,s,i):lab(staffDept,s.n))+(eStf?' <span class="x" style="color:var(--sub)" data-rn2="'+i+'" title="ប្ដូរឈ្មោះ">✎</span> <span class="x" style="color:'+(isLast(s.n)?'#0f9d7a':'var(--sub)')+'" data-last="'+i+'" title="ដាក់នៅចុងគេបង្អស់ក្នុងបញ្ជី">⤓</span> <input type="color" class="sc" title="ព័ណ៌" data-sc="'+i+'" value="'+(s.c||dept(staffDept).color)+'"><span class="x" data-x="'+i+'">×</span>':'')+'</span>').join(''):'<span style="color:var(--sub)">មិនទាន់មានឈ្មោះ</span>';
+  $('sNames').innerHTML=l.length?l.map((s,i)=>'<span class="nm" data-i="'+i+'" style="'+nmSt(staffDept,s.n)+'">'+(rEdit===i?esc(s.n)+' '+roleSel(staffDept,s,i):lab(staffDept,s.n))+' <span class="x" style="color:var(--sub)" data-lnk="'+i+'" title="តំណផ្ទាល់ខ្លួន">🔗</span>'+(eStf?' <span class="x" style="color:var(--sub)" data-rn2="'+i+'" title="ប្ដូរឈ្មោះ">✎</span> <span class="x" style="color:'+(isLast(s.n)?'#0f9d7a':'var(--sub)')+'" data-last="'+i+'" title="ដាក់នៅចុងគេបង្អស់ក្នុងបញ្ជី">⤓</span> <input type="color" class="sc" title="ព័ណ៌" data-sc="'+i+'" value="'+(s.c||dept(staffDept).color)+'"><span class="x" data-x="'+i+'">×</span>':'')+'</span>').join(''):'<span style="color:var(--sub)">មិនទាន់មានឈ្មោះ</span>';
   renderFx();
 }
 $('sNames').onchange=e=>{if(e.target.dataset.rs!==undefined){S.staff[staffDept][+e.target.dataset.rs].r=e.target.value;rEdit=null;save();renderAll();return}if(e.target.dataset.sc!==undefined){S.staff[staffDept][+e.target.dataset.sc].c=e.target.value;save();renderAll()}};
@@ -818,9 +822,10 @@ function renameStaff(i){const L=S.staff[staffDept],s=L[i],v=(prompt('ប្ដ�
   Object.values(S.fxm||{}).forEach(o=>Object.keys(o).forEach(k=>{if(k.indexOf(pre)!==0)return;o[k]=o[k].map(x=>x===old?v:x)}));
   Object.keys(S.pv||{}).forEach(k=>{const pre2=staffDept+'|'+old+'|';if(k.indexOf(pre2)===0){S.pv[staffDept+'|'+v+'|'+k.slice(pre2.length)]=S.pv[k];delete S.pv[k]}});
   s.n=v;save();renderAll();toast('ប្ដូរឈ្មោះរួចរាល់ ✓')}
+$('killOld').onclick=()=>{if(!confirm('បិទ tab/app កំណែចាស់ៗទាំងអស់ លើគ្រប់ឧបករណ៍? (ទំព័រដែលបើកជាមួយកំណែចាស់ជាងនេះ នឹងបង្ហាញប៊ូតុង «ផ្ទុកឡើងវិញ» ហើយឈប់សរសេរទិន្នន័យ)'))return;S.minBuild=BUILD;save();toast('🔒 បានបិទកំណែចាស់ៗ ✓')};
 $('depEditBtn').onclick=()=>{eDep=!eDep;renderStaff()};
 $('stfEditBtn').onclick=()=>{eStf=!eStf;rEdit=null;renderStaff()};
-$('sNames').onclick=e=>{if(!eStf)return;const L=S.staff[staffDept];if(e.target.dataset.sc!==undefined)return;
+$('sNames').onclick=async e=>{if(e.target.dataset.lnk!==undefined){const s=(S.staff[staffDept]||[])[+e.target.dataset.lnk];if(!s)return;const u=meUrl(staffDept,s.n);try{if(navigator.share){await navigator.share({title:s.n,url:u});return}}catch(_){}try{await navigator.clipboard.writeText(u);toast('📋 ចម្លងតំណរបស់ '+s.n+' ✓')}catch(_){prompt('តំណរបស់ '+s.n,u)}return}if(!eStf)return;const L=S.staff[staffDept];if(e.target.dataset.sc!==undefined)return;
   if(e.target.dataset.rn2!==undefined){renameStaff(+e.target.dataset.rn2);return}
   if(e.target.dataset.last!==undefined){const s2=L[+e.target.dataset.last];if(s2){S.last=S.last||[];const k=S.last.findIndex(x=>String(x).trim().toLowerCase()===s2.n.trim().toLowerCase());if(k>=0)S.last.splice(k,1);else S.last.push(s2.n);save();renderAll()}return}
   if(e.target.dataset.x!==undefined){if(confirm('លុបឈ្មោះនេះ? (វេនចាស់នៅដដែល)')){L.splice(+e.target.dataset.x,1);fxRun(fxPlan());save();renderAll()}return}
@@ -870,7 +875,7 @@ function watchAtt(y,m){loadScan();if(!USE_FB)return;const ym=y+'-'+p2(m);if(attS
     snap=>{ATTM[ym]=snap.docs.map(q=>{const x=q.data();return{t:x.t,d:x.d,dp:x.dp,n:x.n,ts:x.at||(x.ts&&x.ts.toMillis?x.ts.toMillis():null)}}).filter(x=>x.ts);if(mview==='staff'&&pShow)renderMonth()},()=>{})}
 /* ម៉ោងចូល/ចេញពីប្រព័ន្ធ scan-in-out (Firestore project scan-in-out-7b5e6, អានបានសាធារណៈ) — ផ្គូផ្គងតាមឈ្មោះបុគ្គលិក */
 let scanAt=0;
-async function loadScan(){if(Date.now()-scanAt<60000)return;scanAt=Date.now();try{
+async function loadScan(){if(ME)return;if(Date.now()-scanAt<60000)return;scanAt=Date.now();try{
   const B='https://firestore.googleapis.com/v1/projects/scan-in-out-7b5e6/databases/(default)/documents/';
   const all=async c=>{let o=[],pt='';do{const r=await fetch(B+c+'?pageSize=300'+(pt?'&pageToken='+encodeURIComponent(pt):''));if(!r.ok)throw 0;const j=await r.json();o=o.concat(j.documents||[]);pt=j.nextPageToken||''}while(pt);return o};
   const fv=f=>f==null?null:('integerValue' in f?+f.integerValue:'doubleValue' in f?f.doubleValue:'stringValue' in f?f.stringValue:'booleanValue' in f?f.booleanValue:null);
@@ -1003,6 +1008,18 @@ async function ciGo(t,skip,at){const msg=$('ciMsg');let dpv=$('ciDept').value,n=
   ciBusy=false}
 $('ciDept').onchange=renderCI;$('ciIn').onclick=()=>ciGo('in');$('ciOut').onclick=()=>ciGo('out');
 const qrOn={};
+/* តំណផ្ទាល់ខ្លួនរបស់បុគ្គលិក៖ ?me=<ផ្នែក>~<ឈ្មោះ> — មើលវេនរបស់ខ្លួនប៉ុណ្ណោះ (មិនអាចកែ) */
+const meUrl=(dp,n)=>location.origin+location.pathname+'?me='+encodeURIComponent(dp+'~'+n);
+let meY=new Date().getFullYear(),meM=new Date().getMonth()+1;
+function renderMe(){const b=$('meApp');if(!b)return;const q=ME.indexOf('~'),dp=ME.slice(0,q),n=ME.slice(q+1),D=dept(dp);
+  if(!D||!(S.staff[dp]||[]).some(x=>x.n===n)){b.innerHTML='<div class="card" style="margin-top:20px">⚠ រកមិនឃើញបុគ្គលិកនេះ ('+esc(n)+') — សូមសួរអ្នកគ្រប់គ្រង</div>';return}
+  const nd=new Date(meY,meM,0).getDate(),td=ds(new Date()),rows=[];let cnt=0;
+  for(let i=1;i<=nd;i++){const d=meY+'-'+p2(meM)+'-'+p2(i),cs=D.cols.filter(c=>get(d,dp,c.id).includes(n));if(!cs.length)continue;cnt++;
+    const w=DW[new Date(meY,meM-1,i).getDay()];rows.push('<div class="mer'+(d===td?' td':d<td?' pa':'')+'"><b>'+i+' '+esc(w)+'</b>'+cs.map(c=>'<span class="sh" style="background:'+D.color+'22;color:'+D.color+'">'+esc(c.label)+'</span>').join('')+(d===td?'<span style="margin-left:auto;color:#e5484d;font-weight:700">ថ្ងៃនេះ</span>':'')+'</div>')}
+  b.innerHTML='<h2 style="margin:6px 0 2px;color:'+D.color+'">'+D.icon+' '+esc(n)+'</h2><div style="color:var(--sub);margin-bottom:10px">'+esc(D.name)+' · កាលវិភាគរបស់ខ្ញុំ</div>'+
+   '<div style="display:flex;gap:8px;align-items:center;margin-bottom:10px"><button class="btn" id="meP">‹</button><b style="flex:1;text-align:center">'+MN[meM-1]+' '+meY+'</b><button class="btn" id="meN">›</button><button class="btn" id="meT">ខែនេះ</button></div>'+
+   (rows.join('')||'<div style="color:var(--sub);padding:14px;text-align:center">គ្មានវេនក្នុងខែនេះ</div>')+'<div style="margin-top:10px;font-weight:600">ចំនួនថ្ងៃធ្វើការ៖ '+cnt+' ថ្ងៃ</div>';
+  $('meP').onclick=()=>{meM--;if(meM<1){meM=12;meY--}renderMe()};$('meN').onclick=()=>{meM++;if(meM>12){meM=1;meY++}renderMe()};$('meT').onclick=()=>{const t=new Date();meY=t.getFullYear();meM=t.getMonth()+1;renderMe()}}
 const ciUrl=dp=>location.origin+location.pathname+'?ci=1'+(dp?'&dp='+encodeURIComponent(dp):'');
 const qrList=()=>[{id:'__all',html:'🌐 ទាំងអស់ (ជ្រើសផ្នែកនៅលើទូរស័ព្ទ)',color:'#2f6fed',url:ciUrl('')}].concat(blocks().map(b=>({id:b.key,html:bName(b),color:b.ds[0].color,url:ciUrl(b.ds.map(D=>D.id).join(','))})));
 function loadQR(){return window.QRCode?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';sc.onload=ok;sc.onerror=()=>no(new Error('QR'));document.head.appendChild(sc)})}
