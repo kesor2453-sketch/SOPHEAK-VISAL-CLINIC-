@@ -359,9 +359,9 @@ const IL = (() => {
   function panel(tid) {
     const m = M[tid]; if (!m) return '';
     const [n, a, keys] = m;
-    let h = '<details class="card ilcard" open><summary style="cursor:pointer"><b>🎞️ រូបពន្យល់ (Animation) + ទំហំធម្មតា</b> <span class="muted">· រូបគំនូរ schematic មិនមែនរូបអេកូពិត</span></summary><div class="ilgrid">';
-    h += `<figure><figcaption class="ok">✅ ធម្មតា</figcaption>${frame(n)}</figure>`;
-    if (a) h += `<figure><figcaption class="bad">⚠️ មានបញ្ហា</figcaption>${frame(a)}</figure>`;
+    let h = '<details class="card ilcard" open><summary style="cursor:pointer"><b>🎞️ រូបពន្យល់ (Animation) + ទំហំធម្មតា</b> <span class="muted">· ចុចលើរូបដើម្បីពង្រីក · រូបគំនូរ schematic មិនមែនរូបអេកូពិត</span></summary><div class="ilgrid">';
+    h += `<figure onclick="this.classList.toggle('big')"><figcaption class="ok">✅ ធម្មតា</figcaption>${frame(n)}</figure>`;
+    if (a) h += `<figure onclick="this.classList.toggle('big')"><figcaption class="bad">⚠️ មានបញ្ហា</figcaption>${frame(a)}</figure>`;
     h += '</div>';
     if (a && SIGNS[a]) h += `<div class="ilsigns"><b>សញ្ញាអេកូសំខាន់៖</b><ul>${SIGNS[a].map(s => `<li>${s}</li>`).join('')}</ul></div>`;
     const rows = (keys || []).filter(k => NV[k]);
