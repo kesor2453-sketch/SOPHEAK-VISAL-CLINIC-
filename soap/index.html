@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SOAP Review — ពិនិត្យកំណត់ត្រាពេទ្យ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f7f9; --card:#fff; --ink:#15181d; --dim:#6b7280; --line:#e3e6ea;
+  --accent:#1f6feb; --accent-soft:#e8f0fe;
+  --s:#0b7285; --o:#2b6a3f; --a:#8a5a00; --p:#7b2d8e;
+  --warn:#b42318; --warn-bg:#fef3f2; --ok:#067647; --ok-bg:#ecfdf3;
+  --radius:14px;
+}
+@media (prefers-color-scheme:dark){
+  :root{ --bg:#0f1216; --card:#171b21; --ink:#e8eaed; --dim:#9aa4b2; --line:#272d36;
+    --accent:#4c8dff; --accent-soft:#19243a;
+    --s:#5ec8db; --o:#7fd49a; --a:#e8c069; --p:#d79bea;
+    --warn:#ff9a92; --warn-bg:#2a1715; --ok:#7fd49a; --ok-bg:#12251b; }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Kantumruy Pro",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  font-size:15px;line-height:1.65;padding-bottom:40px}
+header{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line);
+  padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top))}
+h1{font-size:17px;margin:0;font-weight:700}
+.sub{font-size:12px;color:var(--dim);margin-top:2px}
+.wrap{max-width:900px;margin:0 auto;padding:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button,.btn{font-family:inherit;font-size:14px;font-weight:600;border:1px solid var(--line);
+  background:var(--card);color:var(--ink);border-radius:10px;padding:9px 14px;cursor:pointer}
+button:active{transform:scale(.98)}
+.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.ghost{background:transparent}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:14px;margin-bottom:12px}
+.muted{color:var(--dim);font-size:13px}
+.empty{text-align:center;padding:48px 18px;color:var(--dim)}
+.empty h2{color:var(--ink);font-size:18px;margin:0 0 8px}
+
+/* case list */
+.case{display:block;width:100%;text-align:right;direction:ltr;background:var(--card);
+  border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px;text-align:left}
+.case:hover{border-color:var(--accent)}
+.case .top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.case .vc{font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums}
+.case .dx{font-weight:600;margin-top:2px}
+.case .meta{font-size:12.5px;color:var(--dim);margin-top:4px}
+.pill{display:inline-block;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px;
+  background:var(--accent-soft);color:var(--accent);margin-left:6px}
+.pill.warn{background:var(--warn-bg);color:var(--warn)}
+.pill.ok{background:var(--ok-bg);color:var(--ok)}
+
+/* SOAP blocks */
+.blk{border:1px solid var(--line);border-radius:12px;margin-bottom:12px;overflow:hidden}
+.blk>h3{margin:0;padding:10px 12px;font-size:14px;display:flex;align-items:center;gap:8px;
+  background:var(--bg);border-bottom:1px solid var(--line)}
+.tag{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;
+  color:#fff;font-weight:700;font-size:13px;flex:none}
+.tag.S{background:var(--s)} .tag.O{background:var(--o)}
+.tag.A{background:var(--a)} .tag.P{background:var(--p)}
+.blk .body{padding:12px}
+textarea{width:100%;font-family:inherit;font-size:14.5px;line-height:1.7;color:var(--ink);
+  background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;resize:vertical;min-height:96px}
+textarea:focus{outline:2px solid var(--accent);outline-offset:-1px;background:var(--card)}
+.qs{margin-top:10px}
+.qs .lbl{font-size:12px;color:var(--dim);margin-bottom:6px}
+.chip{display:inline-block;font-size:13px;font-weight:500;border:1px dashed var(--line);
+  background:transparent;color:var(--dim);border-radius:999px;padding:5px 11px;margin:0 6px 6px 0;cursor:pointer}
+.chip:hover{border-style:solid;border-color:var(--accent);color:var(--accent)}
+
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:6px 7px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:11.5px;color:var(--dim);font-weight:600;white-space:nowrap}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.vt{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px}
+.vt div{background:var(--bg);border-radius:9px;padding:7px 9px}
+.vt b{display:block;font-size:11px;color:var(--dim);font-weight:600}
+.vt span{font-size:14.5px;font-weight:600;font-variant-numeric:tabular-nums}
+.vt .hi span{color:var(--warn)}
+
+.check li{margin-bottom:6px}
+.check .w{color:var(--warn)} .check .g{color:var(--ok)}
+.navbar{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px}
+input[type=file]{display:none}
+.note{background:var(--warn-bg);color:var(--warn);border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:12px}
+.ok-note{background:var(--ok-bg);color:var(--ok);border-radius:10px;padding:10px 12px;font-size:13px}
+@media print{header,.noprint{display:none!important} body{background:#fff} .card,.blk{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap" style="padding:0">
+    <h1>SOAP Review</h1>
+    <div class="sub">ពិនិត្យ &amp; កែកំណត់ត្រាពេទ្យតាមទម្រង់ SOAP</div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="note noprint">
+    កម្មវិធីនេះ <b>មិនផ្ទុកទិន្នន័យអ្នកជំងឺទេ</b> — វាទទេរហូតដល់លោកគ្រូបើកឯកសារ JSON ពីឧបករណ៍ខ្លួនឯង។
+    ទិន្នន័យទាំងអស់នៅតែក្នុងឧបករណ៍ (មិនផ្ញើទៅណាទេ)។
+  </div>
+
+  <div class="row noprint" style="margin-bottom:14px">
+    <label class="btn primary" for="f">បើកឯកសារករណី (.json)</label>
+    <input id="f" type="file" accept=".json,application/json">
+    <button class="ghost" id="clear">សម្អាត</button>
+    <button class="ghost" id="demo">គំរូសាកល្បង</button>
+  </div>
+
+  <div id="app"></div>
+</div>
+
+<script>
+(function(){
+'use strict';
+var LS='soapReview.edits.v1';
+var cases=[], idx=-1, edits={};
+try{ edits=JSON.parse(localStorage.getItem(LS)||'{}'); }catch(e){ edits={}; }
+function save(){ try{ localStorage.setItem(LS,JSON.stringify(edits)); }catch(e){} }
+var app=document.getElementById('app');
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+
+/* ---------- guiding-question bank ---------- */
+var RULES=[
+ { k:/diarr|raac|រាគ|រាក|R19\.7|A09|gastro/i, n:'រាគ / ក្រពះពោះវៀន',
+   s:['រាគប៉ុន្មានថ្ងៃហើយ?','ថយប៉ុន្មានដងក្នុង២៤ម៉ោង?','មានឈាម ឬ រំអិលទេ?','ក្អួតប៉ុន្មានដង? នៅបាននឹងទឹកទេ?','មានគ្រុនទេ?','អាហារសង្ស័យ / អ្នកជិតខាងមានដូចគ្នាទេ?','នោមតិចជាងធម្មតាទេ?'],
+   o:['សញ្ញាខ្វះទឹក៖ ស្បែកមាត់ស្ងួត, skin turgor, capillary refill','ពោះ៖ ឈឺចុច, rebound, សំឡេងពោះវៀន','ទម្ងន់ប្រៀបធៀប','Perfusion / ជីពចរ'],
+   lab:['Stool exam បើមានឈាម/រំអិល ឬ គ្រុនខ្ពស់','Electrolyte បើខ្វះទឹកខ្លាំង'] },
+
+ { k:/vertig|vetige|dizz|វិលមុខ|R42|asthen|R53/i, n:'វិលមុខ / អស់កម្លាំង',
+   s:['វិលមុខបែបរង្វិល (spinning) ឬ ងងឹតភ្នែក (lightheaded)?','កើតពេលប្តូរឥរិយាបថទេ?','មានសូរក្នុងត្រចៀក ឬ ថ្លង់ទេ?','ឈឺក្បាល / ក្អួត រួមជាមួយទេ?','ថ្នាំដែលកំពុងប្រើ (BP, sedative)?','រដូវច្រើន / ហូរឈាម (ស្ត្រី)?'],
+   o:['BP ដេក និង ឈរ (orthostatic)','Nystagmus','Dix-Hallpike បើសង្ស័យ BPPV','សញ្ញាស្លេកស្លាំង៖ conjunctiva, បាតដៃ','ការពិនិត្យសរសៃប្រសាទសង្ខេប'],
+   lab:['CBC/Hb បើសង្ស័យស្លេកស្លាំង','Glucose'] },
+
+ { k:/c[ée]phal|headach|ឈឺក្បាល|R51/i, n:'ឈឺក្បាល',
+   s:['ចាប់ផ្តើមភ្លាមៗដូចផ្ទុះ (thunderclap) ទេ?','ទីតាំង និង លក្ខណៈឈឺ?','ខ្លាចពន្លឺ / សំឡេង?','ឃើញពន្លឺវិលមុនឈឺ (aura)?','គ្រុន / រឹងក?','ប្រវត្តិឈឺក្បាលបែបនេះពីមុន?'],
+   o:['សញ្ញាគ្រោះថ្នាក់៖ គ្រុន, រឹងក, neuro deficit, papilledema','BP','ការពិនិត្យសរសៃប្រសាទ (cranial nerves, motor)','Fundoscopy បើមានសញ្ញាគ្រោះថ្នាក់'],
+   lab:['CT បើមាន red flag'] },
+
+ { k:/gastrit|K29|dyspep|K30|ចុកពោះ/i, n:'ក្រពះ / ចុកពោះ',
+   s:['ឈឺទីតាំងណា? ទាក់ទងនឹងអាហារទេ?','ក្រហាយទ្រូង / ហើមពោះ?','ក្អួតឈាម / លាមកខ្មៅ?','ប្រើ NSAID / ស្រា?','ស្រកទម្ងន់ ឬ លេបមិនចុះ?'],
+   o:['ពោះ៖ epigastric tenderness, guarding','សញ្ញាស្លេកស្លាំង','ទម្ងន់'],
+   lab:['H. pylori បើកើតឡើងវិញញឹកញាប់','CBC បើសង្ស័យហូរឈាម'] },
+
+ { k:/abc[eè]s|abscess|L02|ហើម|cellulit/i, n:'បូស / រលាកស្បែក',
+   s:['ហើមប៉ុន្មានថ្ងៃ?','មានគ្រុនទេ?','មានរបួស / ចាក់មុនទេ?','ជំងឺទឹកនោមផ្អែមទេ?','អាឡែរហ្ស៊ីថ្នាំអង់ទីប៊ីយ៉ូទិក?'],
+   o:['ទំហំ, ក្រហម, ក្តៅ, fluctuance','ក្រពេញទឹករងៃជិតខាង','គ្រុន, ជីពចរ','សញ្ញា spreading / necrosis'],
+   lab:['Glucose (screen ទឹកនោមផ្អែម)','Pus culture បើធ្ងន់ ឬ មិនឆ្លើយតប'] },
+
+ { k:/diab[eè]t|E11|HTA|I10|hypertens|ជាតិស្ករ|dyslipid|hyperuric|R82|cholest/i, n:'ជំងឺរ៉ាំរ៉ៃ (ស្ករ / សម្ពាធ / ខ្លាញ់)',
+   s:['លេបថ្នាំទៀងទាត់ទេ? ខកខានប៉ុន្មានដង?','វាស់នៅផ្ទះបានលេខប៉ុន្មាន?','មានរោគសញ្ញាស្ករធ្លាក់ (ញ័រ, ញើស, វិលមុខ)?','ស្ពឹកជើង / មើលមិនច្បាស់ / ហើមជើង?','របបអាហារ និង លំហាត់?','ជក់បារី / ស្រា?'],
+   o:['BP (វាស់ពីរដង)','ទម្ងន់, BMI, ជុំចង្កេះ','ពិនិត្យជើង (សរសៃប្រសាទ + ជីពចរ)','បេះដូង / សួត'],
+   lab:['HbA1c ឬ FBS','Lipid profile','Creatinine / eGFR, ACR','Uric acid (បើ hyperuricémie)','ALT បើប្រើ statin'] },
+
+ { k:/myalg|M79|ឈឺសាច់ដុំ|ចុករោយ|arthralg|M25/i, n:'ឈឺសាច់ដុំ / សន្លាក់',
+   s:['ឈឺទីតាំងណា? ប៉ុន្មានថ្ងៃ?','មានរបួស / លើកទម្ងន់ធ្ងន់ទេ?','ឈឺពេលយប់ ឬ ពេលសម្រាកទេ?','រឹងពេលព្រឹកយូរប៉ុន្មាន?','គ្រុន / ស្រកទម្ងន់?'],
+   o:['ទីតាំងឈឺចុច, ហើម, ក្តៅ, ក្រហម','ចលនាសន្លាក់ (ROM)','កម្លាំងសាច់ដុំ','ការដើរ'],
+   lab:['X-ray បើមានរបួស','CRP/ESR បើសង្ស័យរលាក'] },
+
+ { k:/J00|J02|rhinophar|pharyng|common cold|ផ្តាសាយ|grippe|ក្អក|R05/i, n:'ផ្លូវដង្ហើមខាងលើ',
+   s:['ប៉ុន្មានថ្ងៃហើយ?','គ្រុនខ្ពស់ប៉ុន្មាន?','ឈឺបំពង់ក / ក្អក / ស្លេស?','ពិបាកដកដង្ហើមទេ?','អ្នកជិតខាងមានដូចគ្នាទេ?'],
+   o:['សីតុណ្ហភាព, RR, SpO₂','បំពង់ក៖ tonsil exudate, ក្រហម','ក្រពេញទឹករងៃក','សួត៖ ស្តាប់សំឡេង'],
+   lab:['Centor score → សម្រេចថាត្រូវអង់ទីប៊ីយ៉ូទិកឬអត់'] },
+
+ { k:/contracept|Z30|ANC|Z34|pregnan/i, n:'សុខភាពបន្តពូជ / ពន្យារកំណើត',
+   s:['រដូវចុងក្រោយ (LMP)?','ប្រើវិធីពន្យារអ្វីពីមុន? មានបញ្ហាអ្វី?','ជក់បារី / ឈឺក្បាលប្រភេទ migraine with aura?','សម្ពាធឈាមខ្ពស់ / ជំងឺថ្លើម?'],
+   o:['BP','ទម្ងន់, BMI','ពិនិត្យពោះ / ស្បូន តាមការចាំបាច់'],
+   lab:['Pregnancy test បើចាំបាច់'] }
+];
+
+function rulesFor(c){
+  var hay=[(c.cc||''),(c.symptoms||''),(c.dx||[]).map(function(d){return (d.code||'')+' '+(d.name||'');}).join(' ')].join(' ');
+  var out=RULES.filter(function(r){ return r.k.test(hay); });
+  if(!out.length) out=[{n:'ទូទៅ',
+    s:['រោគសញ្ញាចាប់ផ្តើមពេលណា? រីកចម្រើនយ៉ាងណា?','អ្វីធ្វើឲ្យធូរ / កាន់តែធ្ងន់?','រោគសញ្ញារួមផ្សេងទៀត?','ជំងឺប្រចាំកាយ / ថ្នាំកំពុងប្រើ / អាឡែរហ្ស៊ី?'],
+    o:['សញ្ញាជីព គ្រប់ជ្រុង','ការពិនិត្យតាមប្រព័ន្ធពាក់ព័ន្ធ'],
+    lab:[]}];
+  return out;
+}
+
+/* ---------- vitals helpers ---------- */
+function num(v){ var m=String(v==null?'':v).match(/-?\d+(\.\d+)?/); return m?parseFloat(m[0]):null; }
+function vitalFlags(v){
+  v=v||{}; var f={};
+  var t=num(v.temp); if(t!==null&&(t>=38||t<36)) f.temp=1;
+  var hr=num(v.hr); if(hr!==null&&(hr>100||hr<50)) f.hr=1;
+  var rr=num(v.rr); if(rr!==null&&(rr>24||rr<10)) f.rr=1;
+  var sp=num(v.spo2); if(sp!==null&&sp<94) f.spo2=1;
+  var bp=String(v.bp||'').match(/(\d+)\s*\/\s*(\d+)/);
+  if(bp){ var s=+bp[1],d=+bp[2]; if(s>=140||d>=90||s<90) f.bp=1; }
+  var b=num(v.bmi); if(b!==null&&(b>=25||b<18.5)) f.bmi=1;
+  return f;
+}
+function hasVitals(v){ v=v||{}; return ['temp','hr','rr','spo2','bp'].some(function(k){ return num(v[k])!==null; }); }
+
+/* ---------- quality check ---------- */
+var ABX=/amox|ampi|cefi|cefa|ceftri|cipro|azithro|clarithro|doxy|metronidaz|clindamy|genta|levoflox|co-?trim|augmentin|penicill|cloxa|erythro/i;
+var BENZO=/diazepam|lorazepam|alprazolam|clonazepam|midazolam/i;
+var NSAID=/ibuprofen|diclofenac|aceclofenac|meloxicam|naproxen|piroxicam|ketoprofen|indometh/i;
+var PPI=/omeprazol|esomeprazol|pantoprazol|lansoprazol|rabeprazol/i;
+var VIRAL=/J00|common cold|rhinophar|grippe|viral/i;
+
+function check(c,e){
+  var out=[]; var dxs=(c.dx||[]).map(function(d){return (d.code||'')+' '+(d.name||'');}).join(' ');
+  var meds=(c.meds||[]).map(function(m){return m.name||'';}).join(' | ');
+  var S=(e.S||''), O=(e.O||''), A=(e.A||''), P=(e.P||'');
+
+  if(!c.doctor) out.push(['w','គ្មានឈ្មោះគ្រូពេទ្យក្នុងវេជ្ជបញ្ជា — ត្រូវបំពេញ (កំណត់ត្រាត្រូវមានអ្នកទទួលខុសត្រូវ)']);
+  var noCode=(c.dx||[]).filter(function(d){ return !/^[A-Z]\d/.test(String(d.code||'')); });
+  if(noCode.length) out.push(['w','រោគវិនិច្ឆ័យគ្មានកូដ ICD-10 ត្រឹមត្រូវ៖ '+noCode.map(function(d){return '"'+(d.code||'—')+'"';}).join(', ')]);
+  if(!hasVitals(c.vitals)) out.push(['w','គ្មានសញ្ញាជីពកត់ត្រា — O មិនពេញលេញ']);
+  if(S.trim().length<40) out.push(['w','S ខ្លីពេក — គួរមាន រយៈពេល, លក្ខណៈ, អ្វីធ្វើឲ្យធូរ/ធ្ងន់, រោគសញ្ញារួម']);
+  if(O.trim().length<30) out.push(['w','O គួរមានលទ្ធផលពិនិត្យរាងកាយ មិនត្រឹមតែសញ្ញាជីពទេ']);
+  if(/រាគ|diarr|R19\.7/i.test(dxs+' '+c.cc) && !/ទឹក|turgor|dehydr|ខ្វះទឹក|capillary/i.test(O))
+    out.push(['w','ករណីរាគ៖ មិនឃើញការវាយតម្លៃកម្រិតខ្វះទឹកក្នុង O']);
+  var t=num((c.vitals||{}).temp);
+  if(t!==null && t>=38 && !/source|ប្រភព|focus|សួត|បំពង់ក|ពោះ|ស្បែក|នោម/i.test(O))
+    out.push(['w','គ្រុន '+t+'°C — គួររកប្រភពឆ្លង ហើយកត់ក្នុង O']);
+  if(ABX.test(meds) && VIRAL.test(dxs))
+    out.push(['w','មានអង់ទីប៊ីយ៉ូទិកលើរោគវិនិច្ឆ័យបែបវីរុស — គួរពិនិត្យសមហេតុផលឡើងវិញ']);
+  if(ABX.test(meds) && !/day|ថ្ងៃ/i.test(P) && !(c.meds||[]).some(function(m){return num(m.days);}))
+    out.push(['w','អង់ទីប៊ីយ៉ូទិក៖ គួរបញ្ជាក់រយៈពេលព្យាបាលច្បាស់លាស់']);
+  if(BENZO.test(meds)) out.push(['w','មាន benzodiazepine ('+((meds.match(BENZO)||[])[0])+') — ពិនិត្យការចង្អុលបង្ហាញ និង ការប្រាប់អ្នកជំងឺពីការងងុយគេង/បើកបរ']);
+  if(NSAID.test(meds) && !PPI.test(meds)) out.push(['w','មាន NSAID តែគ្មានថ្នាំការពារក្រពះ — ពិចារណាតាមហានិភ័យ']);
+  if((c.meds||[]).length>=6) out.push(['w','ថ្នាំ '+(c.meds||[]).length+' មុខ — ពិនិត្យ polypharmacy និង អន្តរកម្ម']);
+  if(!/follow|ណាត់|ត្រឡប់|រយៈពេល/i.test(P)) out.push(['w','P គ្មានផែនការតាមដាន / ណាត់ជួប']);
+  if(!/ប្រាប់|ណែនាំ|អប់រំ|educat|advis/i.test(P)) out.push(['w','P គ្មានការណែនាំអ្នកជំងឺ (red flags, ពេលត្រូវមកវិញ)']);
+  if(/^[^.]*\b(diagnos|រោគវិនិច្ឆ័យ)/i.test(S)) out.push(['w','S មិនគួរដាក់រោគវិនិច្ឆ័យ — រោគវិនិច្ឆ័យទៅ A']);
+  if(!out.length) out.push(['g','មិនឃើញចំណុចខ្វះខាតធំៗទេ']);
+  return out;
+}
+
+/* ---------- prefill ---------- */
+function prefill(c){
+  var v=c.vitals||{};
+  var S='សញ្ញាតំអូញ៖ '+(c.cc||c.symptoms||'—')+'\n'+
+        'រោគសញ្ញាកត់ត្រា៖ '+(c.symptoms||'—')+'\n'+
+        'ប្រវត្តិជំងឺបច្ចុប្បន្ន៖ \nជំងឺប្រចាំកាយ៖ \nថ្នាំកំពុងប្រើ៖ \nអាឡែរហ្ស៊ី៖ ';
+  var vit=['T '+(v.temp||'—'),'HR '+(v.hr||'—'),'RR '+(v.rr||'—'),'SpO₂ '+(v.spo2||'—'),'BP '+(v.bp||'—'),
+           'ទម្ងន់ '+(v.wt||'—'),'កម្ពស់ '+(v.ht||'—'),'BMI '+(v.bmi||'—')].join(' · ');
+  var O='សញ្ញាជីព ('+(v.at||'—')+')៖ '+vit+'\nស្ថានភាពទូទៅ៖ \nការពិនិត្យរាងកាយ៖ ';
+  var A=(c.dx||[]).map(function(d,i){ return (i+1)+'. '+(d.name||'—')+(d.code?' ['+d.code+']':' [គ្មានកូដ ICD]'); }).join('\n')+
+        '\nរោគវិនិច្ឆ័យបែងចែក៖ ';
+  var P='ឱសថ៖\n'+(c.meds||[]).map(function(m,i){
+          return '  '+(i+1)+'. '+(m.name||'—')+' — '+[m.morn,m.noon,m.eve,m.night].join('-')+
+                 ' × '+(m.days||'?')+' ថ្ងៃ (សរុប '+(m.qty||'?')+')'+(m.instr&&m.instr!=='-'?' · '+m.instr:''); }).join('\n')+
+        '\nការពិនិត្យបន្ថែម៖ \nការណែនាំអ្នកជំងឺ៖ \nតាមដាន / ណាត់ជួប៖ ';
+  return {S:S,O:O,A:A,P:P};
+}
+function getEdit(c){
+  var k=c.visit_code;
+  if(!edits[k]) edits[k]=prefill(c);
+  return edits[k];
+}
+
+/* ---------- render ---------- */
+function renderList(){
+  if(!cases.length){
+    app.innerHTML='<div class="empty"><h2>មិនទាន់មានករណី</h2>'+
+      '<p class="muted">ចុច “បើកឯកសារករណី (.json)” ដើម្បីផ្ទុកករណីពី EMR<br>ឬ ចុច “គំរូសាកល្បង” ដើម្បីមើលរបៀបប្រើ។</p></div>';
+    return;
+  }
+  var h='<div class="row noprint" style="margin-bottom:10px"><div class="muted">ករណី '+cases.length+'</div></div>';
+  cases.forEach(function(c,i){
+    var e=getEdit(c), ch=check(c,e), warns=ch.filter(function(x){return x[0]==='w';}).length;
+    var dx=(c.dx||[]).map(function(d){ return (d.name||'')+(d.code?' ['+d.code+']':''); }).join(' + ');
+    h+='<button class="case" data-i="'+i+'">'+
+       '<div class="top"><span class="vc">'+esc(c.visit_code)+' · '+esc(c.rx_dt||'')+'</span>'+
+       (warns?'<span class="pill warn">'+warns+' ចំណុច</span>':'<span class="pill ok">OK</span>')+'</div>'+
+       '<div class="dx">'+esc(dx||'—')+'</div>'+
+       '<div class="meta">'+esc(c.age||'?')+' '+esc(c.sex||'')+' · '+esc(c.cc||'')+' · ថ្នាំ '+((c.meds||[]).length)+' មុខ · '+
+       esc(c.doctor||'គ្មានឈ្មោះគ្រូពេទ្យ')+'</div></button>';
+  });
+  app.innerHTML=h;
+  [].forEach.call(app.querySelectorAll('.case'),function(b){
+    b.onclick=function(){ idx=+b.getAttribute('data-i'); renderCase(); window.scrollTo(0,0); };
+  });
+}
+
+function blk(letter,title,key,c,e,qs){
+  return '<div class="blk"><h3><span class="tag '+letter+'">'+letter+'</span>'+title+'</h3><div class="body">'+
+    '<textarea data-k="'+key+'" rows="7">'+esc(e[key]||'')+'</textarea>'+
+    (qs&&qs.length?'<div class="qs noprint"><div class="lbl">សំណួរ/ចំណុចណែនាំ — ចុចដើម្បីបន្ថែមចូល</div>'+
+      qs.map(function(q){ return '<span class="chip" data-k="'+key+'" data-q="'+esc(q)+'">'+esc(q)+'</span>'; }).join('')+'</div>':'')+
+    '</div></div>';
+}
+
+function renderCase(){
+  var c=cases[idx], e=getEdit(c), rs=rulesFor(c), v=c.vitals||{}, fl=vitalFlags(v);
+  var sQ=[], oQ=[], labQ=[];
+  rs.forEach(function(r){ sQ=sQ.concat(r.s||[]); oQ=oQ.concat(r.o||[]); labQ=labQ.concat(r.lab||[]); });
+  var dx=(c.dx||[]).map(function(d){ return (d.name||'')+(d.code?' ['+d.code+']':''); }).join(' + ');
+
+  var vcells=[['សីតុណ្ហភាព',v.temp,'temp'],['ចង្វាក់បេះដូង',v.hr,'hr'],['ដង្ហើម',v.rr,'rr'],
+              ['SpO₂',v.spo2,'spo2'],['សម្ពាធឈាម',v.bp,'bp'],['ទម្ងន់',v.wt,''],['កម្ពស់',v.ht,''],['BMI',v.bmi,'bmi']];
+
+  var h='<div class="navbar noprint"><button class="ghost" id="back">← បញ្ជីករណី</button>'+
+    '<div class="row"><button class="ghost" id="prev">‹</button><span class="muted">'+(idx+1)+' / '+cases.length+'</span><button class="ghost" id="next">›</button></div></div>';
+
+  h+='<div class="card"><div class="row" style="justify-content:space-between">'+
+     '<div><div class="muted">'+esc(c.visit_code)+' · '+esc(c.visit_type||'')+' · វេជ្ជបញ្ជា '+esc(c.rx||'')+' '+esc(c.rx_dt||'')+'</div>'+
+     '<div style="font-weight:700;font-size:16px;margin-top:2px">'+esc(dx||'—')+'</div>'+
+     '<div class="muted">'+esc(c.age||'?')+' ឆ្នាំ · '+esc(c.sex||'')+' · គ្រូពេទ្យ៖ '+esc(c.doctor||'គ្មានឈ្មោះ')+'</div></div></div>'+
+     '<div class="vt" style="margin-top:10px">'+vcells.map(function(x){
+        return '<div class="'+(x[2]&&fl[x[2]]?'hi':'')+'"><b>'+esc(x[0])+'</b><span>'+esc(x[1]||'—')+'</span></div>'; }).join('')+'</div>'+
+     '<div class="muted" style="margin-top:8px">កត់ត្រា៖ '+esc(v.at||'—')+(Object.keys(fl).length?' · តម្លៃខាងក្រៅកម្រិតធម្មតាបង្ហាញពណ៌ក្រហម':'')+'</div></div>';
+
+  h+=blk('S','Subjective — អ្វីដែលអ្នកជំងឺរៀបរាប់','S',c,e,sQ);
+  h+=blk('O','Objective — អ្វីដែលយើងវាស់ និង ពិនិត្យឃើញ','O',c,e,oQ);
+  h+=blk('A','Assessment — រោគវិនិច្ឆ័យ','A',c,e,[]);
+  h+=blk('P','Plan — ព្យាបាល, ពិនិត្យបន្ថែម, តាមដាន','P',c,e,labQ.concat(['ណែនាំអ្នកជំងឺ៖ សញ្ញាគ្រោះថ្នាក់ត្រូវមកវិញភ្លាម','ណាត់ជួបវិញ ___ ថ្ងៃ']));
+
+  if((c.meds||[]).length){
+    h+='<div class="card"><h3 style="margin:0 0 8px;font-size:14px">វេជ្ជបញ្ជាពី EMR (ដើម)</h3>'+
+       '<div style="overflow-x:auto"><table><tr><th>ឱសថ</th><th>ព្រឹក</th><th>ថ្ងៃ</th><th>ល្ងាច</th><th>យប់</th><th>ថ្ងៃ</th><th>ចំនួន</th><th>សម្គាល់</th></tr>'+
+       c.meds.map(function(m){ return '<tr><td>'+esc(m.name)+'</td><td class="n">'+esc(m.morn)+'</td><td class="n">'+esc(m.noon)+
+         '</td><td class="n">'+esc(m.eve)+'</td><td class="n">'+esc(m.night)+'</td><td class="n">'+esc(m.days)+
+         '</td><td class="n">'+esc(m.qty)+'</td><td>'+esc(m.instr==='-'?'':m.instr)+'</td></tr>'; }).join('')+
+       '</table></div></div>';
+  }
+
+  var ch=check(c,e);
+  h+='<div class="card"><h3 style="margin:0 0 8px;font-size:14px">ពិនិត្យគុណភាព SOAP</h3>'+
+     '<ul class="check" style="margin:0;padding-left:18px">'+
+     ch.map(function(x){ return '<li class="'+x[0]+'">'+esc(x[1])+'</li>'; }).join('')+'</ul>'+
+     '<div class="muted" style="margin-top:8px">ការពិនិត្យនេះជាវិធានមូលដ្ឋាន (rule-based) — មិនជំនួសការវិនិច្ឆ័យរបស់គ្រូពេទ្យទេ។</div></div>';
+
+  h+='<div class="row noprint" style="margin:14px 0">'+
+     '<button class="primary" id="copy">ចម្លង SOAP</button>'+
+     '<button id="aiprompt">ចម្លងសំណួរសម្រាប់ AI</button>'+
+     '<button class="ghost" id="dl">ទាញយក .md</button>'+
+     '<button class="ghost" id="pr">បោះពុម្ព</button>'+
+     '<button class="ghost" id="reset">ត្រឡប់ជាដើម</button></div>';
+
+  app.innerHTML=h;
+
+  [].forEach.call(app.querySelectorAll('textarea'),function(t){
+    t.oninput=function(){ e[t.getAttribute('data-k')]=t.value; save(); };
+  });
+  [].forEach.call(app.querySelectorAll('.chip'),function(ch2){
+    ch2.onclick=function(){
+      var k=ch2.getAttribute('data-k'), q=ch2.getAttribute('data-q');
+      var ta=app.querySelector('textarea[data-k="'+k+'"]');
+      ta.value=(ta.value.replace(/\s*$/,''))+'\n• '+q+'៖ ';
+      e[k]=ta.value; save(); ta.focus();
+      ta.selectionStart=ta.selectionEnd=ta.value.length;
+    };
+  });
+  document.getElementById('back').onclick=function(){ idx=-1; renderList(); window.scrollTo(0,0); };
+  document.getElementById('prev').onclick=function(){ if(idx>0){idx--;renderCase();window.scrollTo(0,0);} };
+  document.getElementById('next').onclick=function(){ if(idx<cases.length-1){idx++;renderCase();window.scrollTo(0,0);} };
+  document.getElementById('copy').onclick=function(){ copy(asText(c,e)); };
+  document.getElementById('aiprompt').onclick=function(){ copy(aiPrompt(c,e)); };
+  document.getElementById('dl').onclick=function(){ dl(c.visit_code+'-SOAP.md',asText(c,e)); };
+  document.getElementById('pr').onclick=function(){ window.print(); };
+  document.getElementById('reset').onclick=function(){
+    if(confirm('ត្រឡប់អត្ថបទជាដើមវិញ? ការកែនឹងបាត់។')){ delete edits[c.visit_code]; save(); renderCase(); } };
+}
+
+function asText(c,e){
+  var dx=(c.dx||[]).map(function(d){ return (d.name||'')+(d.code?' ['+d.code+']':''); }).join(' + ');
+  return '# SOAP — '+c.visit_code+'\n'+
+    '- ថ្ងៃ/ម៉ោង៖ '+(c.rx_dt||'—')+'   ប្រភេទ៖ '+(c.visit_type||'—')+'\n'+
+    '- អាយុ/ភេទ៖ '+(c.age||'?')+' / '+(c.sex||'—')+'\n'+
+    '- គ្រូពេទ្យ៖ '+(c.doctor||'គ្មានឈ្មោះ')+'   វេជ្ជបញ្ជា៖ '+(c.rx||'—')+'\n'+
+    '- រោគវិនិច្ឆ័យ៖ '+(dx||'—')+'\n\n'+
+    '## S — Subjective\n'+(e.S||'')+'\n\n## O — Objective\n'+(e.O||'')+
+    '\n\n## A — Assessment\n'+(e.A||'')+'\n\n## P — Plan\n'+(e.P||'')+'\n';
+}
+function aiPrompt(c,e){
+  return 'ខ្ញុំជាគ្រូពេទ្យ។ សូមពិនិត្យកំណត់ត្រា SOAP ខាងក្រោម ហើយ៖\n'+
+  '1) រៀបរៀងឡើងវិញឲ្យត្រូវទម្រង់ SOAP ត្រឹមត្រូវ (ផ្លាស់ព័ត៌មានដែលដាក់ខុសកន្លែង)។\n'+
+  '2) បញ្ជាក់ព័ត៌មានដែលខ្វះ ហើយសួរខ្ញុំជាសំណួរ — កុំប្រឌិតព័ត៌មានគ្លីនិកដែលខ្ញុំមិនបានផ្តល់។\n'+
+  '3) ពិនិត្យថាកូដ ICD-10 ត្រូវនឹងរោគវិនិច្ឆ័យទេ។\n'+
+  '4) ពិនិត្យឱសថ៖ ការចង្អុលបង្ហាញ, កម្រិត, រយៈពេល, អន្តរកម្ម, ការត្រួតគ្នា។\n'+
+  '5) ស្នើផែនការតាមដាន និង ការណែនាំអ្នកជំងឺ។\n'+
+  'ឆ្លើយជាភាសាខ្មែរ។\n\n---\n'+asText(c,e);
+}
+function copy(t){
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).then(function(){ toast('ចម្លងរួច'); },function(){ fallback(t); });
+  } else fallback(t);
+}
+function fallback(t){
+  var ta=document.createElement('textarea'); ta.value=t;
+  ta.style.cssText='position:fixed;left:-9999px'; document.body.appendChild(ta);
+  ta.select(); try{ document.execCommand('copy'); toast('ចម្លងរួច'); }catch(e){ toast('ចម្លងមិនបាន'); }
+  document.body.removeChild(ta);
+}
+function toast(m){
+  var d=document.createElement('div');
+  d.textContent=m;
+  d.style.cssText='position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#15181d;color:#fff;'+
+    'padding:9px 16px;border-radius:999px;font-size:14px;z-index:99';
+  document.body.appendChild(d); setTimeout(function(){ d.remove(); },1600);
+}
+function dl(name,text){
+  var b=new Blob([text],{type:'text/markdown;charset=utf-8'});
+  var a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=name;
+  document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },500);
+}
+
+/* ---------- data in ---------- */
+function load(arr){
+  if(!Array.isArray(arr)){ alert('ឯកសារមិនត្រឹមត្រូវ — ត្រូវជា JSON array នៃករណី។'); return; }
+  cases=arr.filter(function(x){ return x && x.visit_code; });
+  idx=-1; renderList();
+}
+document.getElementById('f').onchange=function(ev){
+  var file=ev.target.files&&ev.target.files[0]; if(!file) return;
+  var r=new FileReader();
+  r.onload=function(){ try{ load(JSON.parse(r.result)); }catch(e){ alert('អានឯកសារមិនបាន៖ '+e.message); } };
+  r.readAsText(file,'utf-8');
+  ev.target.value='';
+};
+document.getElementById('clear').onclick=function(){
+  if(confirm('សម្អាតករណី និង ការកែទាំងអស់?')){ cases=[]; edits={}; save(); idx=-1; renderList(); }
+};
+document.getElementById('demo').onclick=function(){
+  load([{visit_code:'DEMO-001',age:28,sex:'ស្រី',cc:'ក្អួត រាគ',symptoms:'ក្អួត រាគ',
+    visit_type:'ពិគ្រោះក្រៅ',doctor:'',rx:'RX-DEMO',rx_dt:'—',
+    dx:[{code:'R19.7',name:'Acute diarrhea'}],
+    vitals:{ht:'158 cm',wt:'52 kg',bmi:'20.8',temp:'38.4 °C',hr:'104 bpm',rr:'20 /min',spo2:'98 %',bp:'102/64 mmHg',glu:'-- mg/dL',at:'គំរូ'},
+    meds:[{name:'Smecta',morn:'1tab',noon:'0',eve:'1tab',night:'0',days:'3',qty:'6tab',instr:'-'},
+          {name:'Metronidazole500mg',morn:'1tab',noon:'1tab',eve:'1tab',night:'0',days:'5',qty:'15tab',instr:'ក្រោយបាយ'}]}]);
+};
+renderList();
+})();
+</script>
+</body>
+</html>
