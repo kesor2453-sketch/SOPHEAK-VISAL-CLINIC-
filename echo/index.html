@@ -63,10 +63,19 @@ table.n th,table.n td{border-bottom:1px solid var(--line);padding:6px;text-align
   body:not(.editing) #main{display:none}
   body.editing .back{display:inline-block}
 }
-.ilgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}
-.ilgrid figure{margin:0;cursor:zoom-in}.ilgrid figure.big{grid-column:1/-1;cursor:zoom-out}
+.ilgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;cursor:zoom-in}
+.ilgrid.one{grid-template-columns:1fr;max-width:420px}
+.ilgrid figure{margin:0;min-width:0}
 .ilgrid figcaption{font-weight:700;font-size:13.5px;margin-bottom:4px}
 .ilgrid .ok{color:#1a8f4c}.ilgrid .bad{color:#c2410c}
+.ilbox{aspect-ratio:4/3;background:#000;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.ilbox img{width:100%;height:100%;object-fit:contain;display:block}
+.ilbox svg.us{width:100%;height:100%;border-radius:0}
+.ilcred{font-size:10.5px;color:var(--dim);margin-top:3px;line-height:1.3;overflow-wrap:anywhere}.ilcred a{color:var(--dim)}
+.ilmode{display:flex;gap:6px;margin-top:8px}.ilmode button{padding:5px 12px;font-size:13px}.ilmode button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+#dlgCmp{max-width:1400px;width:98vw;padding:10px;background:#111;color:#eee;border-color:#333}
+#dlgCmp .ilgrid{cursor:zoom-out}#dlgCmp .ilcred,#dlgCmp .ilcred a{color:#aaa}
+@media (orientation:portrait) and (max-width:700px){#dlgCmp .ilgrid{grid-template-columns:1fr}}
 svg.us{width:100%;height:auto;display:block;border-radius:12px;background:#000}
 .ilt{fill:#ffd24a;font:600 9.5px "Kantumruy Pro",sans-serif;paint-order:stroke;stroke:#000;stroke-width:2.5px}
 .ilsigns{margin-top:10px;font-size:14px}.ilsigns ul{margin:4px 0 0;padding-left:20px}
@@ -88,43 +97,52 @@ svg.us{width:100%;height:auto;display:block;border-radius:12px;background:#000}
 <body>
 <header>
   <button class="back" onclick="document.body.classList.remove('editing')">‹</button>
-  <h1>🩻 SonoReport — គំរូរបាយការណ៍អេកូ</h1>
+  <h1>🩻 <span data-i="title"></span></h1>
+  <select id="langSel" onchange="setLang(this.value)" style="font:inherit;font-size:14px;padding:7px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)"><option value="km">ខ្មែរ</option><option value="en">EN</option><option value="fr">FR</option></select>
   <button onclick="openNormals()" title="តម្លៃធម្មតា">📏</button>
   <button onclick="openSettings()" title="ការកំណត់">⚙️</button>
 </header>
 <div class="layout">
   <aside id="side">
-    <input class="search" id="q" placeholder="🔍 ស្វែងរក (ឧ. liver, គ្រួស, DVT)…" oninput="renderList()">
+    <input class="search" id="q" data-ph="search" oninput="renderList()">
     <div id="list"></div>
   </aside>
-  <main id="main"><div class="empty">← ជ្រើសរើសគំរូរបាយការណ៍ពីបញ្ជីខាងឆ្វេង</div></main>
+  <main id="main"><div class="empty" data-i="pick"></div></main>
 </div>
 <div id="printArea"></div>
 <div id="toast"></div>
 
 <dialog id="dlgNormals">
-  <div class="bar" style="justify-content:space-between"><h2 style="margin:0;font-size:16px">📏 តម្លៃយោងធម្មតា (មនុស្សពេញវ័យ)</h2><button onclick="dlgNormals.close()">បិទ</button></div>
+  <div class="bar" style="justify-content:space-between"><h2 style="margin:0;font-size:16px" data-i="normals"></h2><button onclick="dlgNormals.close()" data-i="close"></button></div>
   <div style="overflow:auto;margin-top:10px"><table class="n" id="normTbl"></table></div>
-  <p class="muted">តម្លៃយោងទូទៅ — អាចខុសបន្តិចតាម protocol មន្ទីរពេទ្យ។</p>
+  <p class="muted" data-i="normNote"></p>
 </dialog>
 
 <dialog id="dlgSet">
-  <h2 style="margin:0 0 10px;font-size:16px">⚙️ ការកំណត់ (រក្សាទុកលើឧបករណ៍នេះ)</h2>
+  <h2 style="margin:0 0 10px;font-size:16px" data-i="settings"></h2>
   <div class="grid" style="grid-template-columns:1fr">
-    <label class="f">ឈ្មោះគ្លីនិក (ក្បាលរបាយការណ៍)<input id="sClinic"></label>
-    <label class="f">អាសយដ្ឋាន / ទូរស័ព្ទ<input id="sAddr"></label>
-    <label class="f">ឈ្មោះវេជ្ជបណ្ឌិត (ហត្ថលេខា)<input id="sDoc"></label>
+    <label class="f"><span data-i="sClinic"></span><input id="sClinic"></label>
+    <label class="f"><span data-i="sAddr"></span><input id="sAddr"></label>
+    <label class="f"><span data-i="sDoc"></span><input id="sDoc"></label>
   </div>
-  <div class="bar" style="margin-top:12px;justify-content:flex-end"><button onclick="dlgSet.close()">បោះបង់</button><button class="primary" onclick="saveSettings()">រក្សាទុក</button></div>
+  <div class="bar" style="margin-top:12px;justify-content:flex-end"><button onclick="dlgSet.close()" data-i="cancel"></button><button class="primary" onclick="saveSettings()" data-i="save"></button></div>
 </dialog>
 
 <script src="templates.js"></script>
+<script src="i18n.js"></script>
+<script src="images.js"></script>
 <script src="illus.js"></script>
 <script>
 const $ = s => document.querySelector(s);
 const store = {get(k,d){try{const v=localStorage.getItem('sono_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('sono_'+k,JSON.stringify(v))}catch(e){}}};
 let S = store.get('settings',{clinic:'SOPHEAK VISAL CLINIC',addr:'',doc:''});
 let cur = null, model = null, manual = false;
+let LANG = store.get('lang','km');
+const tr = k => (UI[k] && (UI[k][LANG] || UI[k].km)) || k;
+const tname = tp => LANG==='km' ? tp.km : ((NAMES[tp.id]||[])[LANG==='en'?0:1] || tp.km);
+const tcat = (k,n) => LANG==='km' ? n : ((CAT_I18N[k]||{})[LANG] || n);
+function applyLang(){document.documentElement.lang=LANG;document.querySelectorAll('[data-i]').forEach(e=>e.textContent=tr(e.dataset.i));document.querySelectorAll('[data-ph]').forEach(e=>e.placeholder=tr(e.dataset.ph));$('#langSel').value=LANG;document.title=tr('title')}
+function setLang(l){LANG=l;store.set('lang',l);applyLang();renderList();if(cur)renderEditor()}
 const pat = {name:'',age:'',sex:'F',date:new Date().toISOString().slice(0,10),pid:'',ref:'',lmp:'',crl:''};
 
 function toast(m){const t=$('#toast');t.textContent=m;t.style.opacity=1;clearTimeout(t._h);t._h=setTimeout(()=>t.style.opacity=0,1800)}
@@ -135,12 +153,12 @@ function renderList(){
   const q = $('#q').value.trim().toLowerCase();
   let h='';
   for(const [ck,cn] of CATS){
-    const items = TEMPLATES.filter(t=>t.cat===ck && (!q || (t.km+' '+t.title+' '+t.id+' '+(t.c||[]).join(' ')).toLowerCase().includes(q)));
+    const items = TEMPLATES.filter(t=>t.cat===ck && (!q || (t.km+' '+(NAMES[t.id]||[]).join(' ')+' '+t.title+' '+t.id+' '+(t.c||[]).join(' ')).toLowerCase().includes(q)));
     if(!items.length) continue;
-    h += `<div class="cat">${esc(cn)}</div>`;
-    for(const t of items) h += `<button class="item ${cur&&cur.id===t.id?'on':''}" onclick="pick('${t.id}')">${esc(t.km)}<small>${esc(t.title)}</small></button>`;
+    h += `<div class="cat">${esc(tcat(ck,cn))}</div>`;
+    for(const t of items) h += `<button class="item ${cur&&cur.id===t.id?'on':''}" onclick="pick('${t.id}')">${esc(tname(t))}<small>${esc(t.title)}</small></button>`;
   }
-  $('#list').innerHTML = h || '<div class="empty">រកមិនឃើញ</div>';
+  $('#list').innerHTML = h || `<div class="empty">${tr('notfound')}</div>`;
 }
 
 /* ---------- parse tokens ---------- */
@@ -191,20 +209,20 @@ function pick(id){
 /* ---------- editor ---------- */
 function renderEditor(){
   const t=cur;
-  let h=`<div class="card"><h2>👤 ព័ត៌មានអ្នកជំងឺ</h2><div class="grid">
-    <label class="f">ឈ្មោះ<input data-p="name" value="${esc(pat.name)}"></label>
-    <label class="f">អាយុ<input data-p="age" value="${esc(pat.age)}" inputmode="numeric"></label>
-    <label class="f">ភេទ<select data-p="sex" ${t.sex?'disabled':''}><option value="F" ${pat.sex==='F'?'selected':''}>ស្រី (F)</option><option value="M" ${pat.sex==='M'?'selected':''}>ប្រុស (M)</option></select></label>
-    <label class="f">កាលបរិច្ឆេទ<input type="date" data-p="date" value="${esc(pat.date)}"></label>
-    <label class="f">លេខសម្គាល់ (ID)<input data-p="pid" value="${esc(pat.pid)}"></label>
-    <label class="f">វេជ្ជបណ្ឌិតបញ្ជូន<input data-p="ref" value="${esc(pat.ref)}"></label>
+    let h=`<div class="card"><h2>${tr('patient')}</h2><div class="grid">
+    <label class="f">${tr('name')}<input data-p="name" value="${esc(pat.name)}"></label>
+    <label class="f">${tr('age')}<input data-p="age" value="${esc(pat.age)}" inputmode="numeric"></label>
+    <label class="f">${tr('sex')}<select data-p="sex" ${t.sex?'disabled':''}><option value="F" ${pat.sex==='F'?'selected':''}>${tr('female')}</option><option value="M" ${pat.sex==='M'?'selected':''}>${tr('male')}</option></select></label>
+    <label class="f">${tr('date')}<input type="date" data-p="date" value="${esc(pat.date)}"></label>
+    <label class="f">${tr('pid')}<input data-p="pid" value="${esc(pat.pid)}"></label>
+    <label class="f">${tr('ref')}<input data-p="ref" value="${esc(pat.ref)}"></label>
   </div></div>`;
-  if(t.ob) h+=`<div class="card"><h2>🤰 គណនាអាយុគភ៌</h2><div class="grid">
-    <label class="f">LMP (ថ្ងៃទី១ រដូវចុងក្រោយ)<input type="date" data-p="lmp" value="${esc(pat.lmp)}"></label>
+  if(t.ob) h+=`<div class="card"><h2>${tr('obcalc')}</h2><div class="grid">
+    <label class="f">${tr('lmp')}<input type="date" data-p="lmp" value="${esc(pat.lmp)}"></label>
     <label class="f">CRL (mm)<input data-p="crl" value="${esc(pat.crl)}" inputmode="decimal"></label>
   </div><div id="obRes" style="margin-top:8px"></div></div>`;
   h+=IL.panel(t.id);
-  h+=`<div class="card"><h2>📝 ${esc(t.km)}</h2><div class="muted" style="margin-bottom:8px">បំពេញប្រអប់ពណ៌លឿង · ជ្រើសពីបញ្ជីទម្លាក់ · ✕ ដើម្បីដកប្រយោគចេញ · ប្រយោគជម្រើស (optional) — លុបអក្សរចេញបើមិនចង់ប្រើ</div>`;
+  h+=`<div class="card"><h2>📝 ${esc(tname(t))}</h2><div class="muted" style="margin-bottom:8px">${tr('formHint')}</div>`;
   model.forEach((sec,si)=>{
     h+=`<div class="sec">${sec.label?`<div class="sec-t">${sec.label}</div>`:'<div class="sec-t">TITLE</div>'}`;
     sec.lines.forEach((ln,li)=>{
@@ -212,22 +230,22 @@ function renderEditor(){
       ln.parts.forEach((p,pi)=>{
         const id=`${si}_${li}_${pi}`;
         if(p.t==='s') h+=esc(p.v);
-        else if(p.t==='c') h+=`<select data-id="${id}">${p.o.map(o=>`<option ${o===p.v?'selected':''}>${esc(o)}</option>`).join('')}<option value="" ${p.v===''?'selected':''}>— (ដកចេញ)</option></select>`;
+        else if(p.t==='c') h+=`<select data-id="${id}">${p.o.map(o=>`<option ${o===p.v?'selected':''}>${esc(o)}</option>`).join('')}<option value="" ${p.v===''?'selected':''}>${tr('remove')}</option></select>`;
         else { const w=Math.max(3.2,Math.min(40,(p.v||p.ph||'').length*0.62+1.6)); h+=`<input data-id="${id}" value="${esc(p.v)}" placeholder="${esc(p.ph||'…')}" style="width:${w}em">`; }
       });
       h+=`</div>${(sec.k==='f'||sec.k==='c')?`<button class="x" data-off="${si}_${li}">${ln.off?'↺':'✕'}</button>`:''}</div>`;
     });
-    if(sec.add) h+=`<div class="addline"><input placeholder="+ បន្ថែមប្រយោគ (ចុច Enter)" data-add="${si}"></div>`;
+    if(sec.add) h+=`<div class="addline"><input placeholder="${tr('addLine')}" data-add="${si}"></div>`;
     h+=`</div>`;
   });
   h+=`</div>
-  <div class="card"><div class="bar" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0">📄 របាយការណ៍ចុងក្រោយ</h2><span class="muted" id="manualTag"></span></div>
+  <div class="card"><div class="bar" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0">${tr('final')}</h2><span class="muted" id="manualTag"></span></div>
     <textarea id="out" spellcheck="false"></textarea>
     <div class="bar" style="margin-top:10px">
-      <button class="primary" onclick="copyOut()">📋 ចម្លង</button>
-      <button class="primary" onclick="printOut()">🖨️ បោះពុម្ព / PDF</button>
-      <button onclick="resetManual()" id="btnSync" style="display:none">↻ យកពីទម្រង់វិញ</button>
-      <button onclick="pick(cur.id)">🗑️ ចាប់ផ្តើមថ្មី</button>
+      <button class="primary" onclick="copyOut()">${tr('copy')}</button>
+      <button class="primary" onclick="printOut()">${tr('print')}</button>
+      <button onclick="resetManual()" id="btnSync" style="display:none">${tr('sync')}</button>
+      <button onclick="pick(cur.id)">${tr('restart')}</button>
     </div></div>`;
   $('#main').innerHTML=h;
   bind(); refresh();
@@ -281,7 +299,7 @@ function refresh(){
   syncTag();
   if(cur.ob) obCalc();
 }
-function syncTag(){$('#manualTag').textContent=manual?'✏️ កែដោយដៃ (ទម្រង់មិនធ្វើបច្ចុប្បន្នភាពទៀត)':'';$('#btnSync').style.display=manual?'':'none'}
+function syncTag(){$('#manualTag').textContent=manual?tr('manual'):'';$('#btnSync').style.display=manual?'':'none'}
 function resetManual(){manual=false;refresh()}
 
 /* ---------- OB calc ---------- */
@@ -292,22 +310,22 @@ function obCalc(){
   let h='';
   if(pat.lmp && pat.date){
     const days=Math.round((new Date(pat.date)-new Date(pat.lmp))/864e5);
-    if(days>=0&&days<320) h+=`<span class="pill">GA តាម LMP: ${Math.floor(days/7)}w ${days%7}d</span><span class="pill">EDD: ${dstr(addDays(pat.lmp,280))}</span>`;
+    if(days>=0&&days<320) h+=`<span class="pill">${tr('gaLmp')}: ${Math.floor(days/7)}w ${days%7}d</span><span class="pill">EDD: ${dstr(addDays(pat.lmp,280))}</span>`;
   }
   const crl=parseFloat(pat.crl);
   if(crl>0 && crl<=90){
     const ga=Math.round(8.052*Math.sqrt(crl)+23.73);
     const edd=addDays(pat.date, 280-ga);
-    h+=`<span class="pill">GA តាម CRL: ${Math.floor(ga/7)}w ${ga%7}d</span><span class="pill">EDD តាម CRL: ${dstr(edd)}</span>`;
+    h+=`<span class="pill">${tr('gaCrl')}: ${Math.floor(ga/7)}w ${ga%7}d</span><span class="pill">${tr('eddCrl')}: ${dstr(edd)}</span>`;
   }
-  const el=$('#obRes'); if(el) el.innerHTML = h || '<span class="muted">បញ្ចូល LMP ឬ CRL ដើម្បីគណនា</span>';
+  const el=$('#obRes'); if(el) el.innerHTML = h || `<span class="muted">${tr('obHint')}</span>`;
 }
 
 /* ---------- output ---------- */
 async function copyOut(){
   const v=$('#out').value;
-  try{await navigator.clipboard.writeText(v);toast('✓ បានចម្លង')}
-  catch(e){const o=$('#out');o.select();document.execCommand('copy');toast('✓ បានចម្លង')}
+  try{await navigator.clipboard.writeText(v);toast(tr('copied'))}
+  catch(e){const o=$('#out');o.select();document.execCommand('copy');toast(tr('copied'))}
 }
 function printOut(){
   const txt=$('#out').value;
@@ -322,9 +340,10 @@ function printOut(){
 /* ---------- dialogs ---------- */
 function openNormals(){$('#normTbl').innerHTML='<tr><th>Organ / measure</th><th>Normal</th><th>Note</th></tr>'+NORMALS.map(r=>`<tr><td>${esc(r[0])}</td><td><b>${esc(r[1])}</b></td><td>${esc(r[2])}</td></tr>`).join('');$('#dlgNormals').showModal()}
 function openSettings(){$('#sClinic').value=S.clinic||'';$('#sAddr').value=S.addr||'';$('#sDoc').value=S.doc||'';$('#dlgSet').showModal()}
-function saveSettings(){S={clinic:$('#sClinic').value.trim(),addr:$('#sAddr').value.trim(),doc:$('#sDoc').value.trim()};store.set('settings',S);$('#dlgSet').close();toast('✓ រក្សាទុករួច')}
+function saveSettings(){S={clinic:$('#sClinic').value.trim(),addr:$('#sAddr').value.trim(),doc:$('#sDoc').value.trim()};store.set('settings',S);$('#dlgSet').close();toast(tr('saved'))}
 
 document.body.insertAdjacentHTML("beforeend", IL.DEFS);
+applyLang();
 renderList();
 </script>
 </body>

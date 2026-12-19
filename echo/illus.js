@@ -356,17 +356,45 @@ const IL = (() => {
 <linearGradient id="ilSw" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
 </defs></svg>`;
 
+  let MODE = (() => { try { return localStorage.getItem('sono_ilmode') || 'real'; } catch (e) { return 'real'; } })();
+  const T = k => (typeof tr === 'function' ? tr(k) : k);
+  const lang = () => (typeof LANG !== 'undefined' ? LANG : 'km');
+  function media(sc, big) {
+    const im = (typeof IMG !== 'undefined') && IMG[sc];
+    if (MODE === 'real' && im) return `<div class="ilbox"><img src="${im.f}" alt="" loading="lazy"></div><div class="ilcred">${T('credit')}: <a href="${im.u}" target="_blank" rel="noopener">${im.a}</a> · ${im.l}</div>`;
+    return `<div class="ilbox">${frame(sc)}</div><div class="ilcred">${MODE === 'real' ? T('noReal') : T('schemNote')}</div>`;
+  }
+  function signsFor(a) {
+    const L = lang();
+    if (L === 'km') return SIGNS[a];
+    const x = (typeof SIGNS_I18N !== 'undefined') && SIGNS_I18N[a];
+    return x ? x[L === 'en' ? 0 : 1] : SIGNS[a];
+  }
+  function figs(n, a) {
+    let h = `<figure><figcaption class="ok">${T('normal')}</figcaption>${media(n)}</figure>`;
+    if (a) h += `<figure><figcaption class="bad">${T('abnormal')}</figcaption>${media(a)}</figure>`;
+    return h;
+  }
   function panel(tid) {
     const m = M[tid]; if (!m) return '';
     const [n, a, keys] = m;
-    let h = '<details class="card ilcard" open><summary style="cursor:pointer"><b>🎞️ រូបពន្យល់ (Animation) + ទំហំធម្មតា</b> <span class="muted">· ចុចលើរូបដើម្បីពង្រីក · រូបគំនូរ schematic មិនមែនរូបអេកូពិត</span></summary><div class="ilgrid">';
-    h += `<figure onclick="this.classList.toggle('big')"><figcaption class="ok">✅ ធម្មតា</figcaption>${frame(n)}</figure>`;
-    if (a) h += `<figure onclick="this.classList.toggle('big')"><figcaption class="bad">⚠️ មានបញ្ហា</figcaption>${frame(a)}</figure>`;
-    h += '</div>';
-    if (a && SIGNS[a]) h += `<div class="ilsigns"><b>សញ្ញាអេកូសំខាន់៖</b><ul>${SIGNS[a].map(s => `<li>${s}</li>`).join('')}</ul></div>`;
+    let h = `<details class="card ilcard" open><summary><b>${T('ilTitle')}</b> <span class="muted">· ${T('ilTap')}</span></summary>`;
+    h += `<div class="ilmode"><button class="${MODE === 'real' ? 'on' : ''}" onclick="IL.setMode('real')">${T('real')}</button><button class="${MODE === 'diagram' ? 'on' : ''}" onclick="IL.setMode('diagram')">${T('schematic')}</button></div>`;
+    h += `<div class="ilgrid${a ? '' : ' one'}" onclick="IL.zoom('${tid}')">${figs(n, a)}</div>`;
+    const sg = a && signsFor(a);
+    if (sg) h += `<div class="ilsigns"><b>${T('signs')}</b><ul>${sg.map(x => `<li>${x}</li>`).join('')}</ul></div>`;
     const rows = (keys || []).filter(k => NV[k]);
-    if (rows.length) h += `<div class="ilsigns"><b>📏 ទំហំ / តម្លៃធម្មតា៖</b><table class="n">${rows.map(k => `<tr><td>${NV[k][0]}</td><td><b>${NV[k][1]}</b></td></tr>`).join('')}</table></div>`;
+    if (rows.length) h += `<div class="ilsigns"><b>${T('sizes')}</b><table class="n">${rows.map(k => `<tr><td>${lang() === 'fr' && typeof NV_FR !== 'undefined' && NV_FR[k] ? NV_FR[k] : NV[k][0]}</td><td><b>${NV[k][1]}</b></td></tr>`).join('')}</table></div>`;
     return h + '</details>';
   }
-  return { panel, frame, DEFS, scenes: S, map: M };
+  function setMode(md) { MODE = md; try { localStorage.setItem('sono_ilmode', md); } catch (e) { } const el = document.querySelector('.ilcard'); if (el && typeof cur !== 'undefined' && cur) { el.outerHTML = panel(cur.id); } }
+  function zoom(tid) {
+    const m = M[tid]; if (!m) return;
+    let d = document.getElementById('dlgCmp');
+    if (!d) { d = document.createElement('dialog'); d.id = 'dlgCmp'; document.body.appendChild(d); d.addEventListener('click', () => d.close()); }
+    const title = (typeof cur !== 'undefined' && cur && typeof tname === 'function') ? tname(cur) : '';
+    d.innerHTML = `<div class="bar" style="justify-content:space-between;margin-bottom:8px"><b>${title}</b><button>✕</button></div><div class="ilgrid big${m[1] ? '' : ' one'}">${figs(m[0], m[1])}</div>`;
+    d.showModal();
+  }
+  return { panel, frame, setMode, zoom, DEFS, scenes: S, map: M };
 })();
