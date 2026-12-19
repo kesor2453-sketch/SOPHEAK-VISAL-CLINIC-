@@ -63,6 +63,13 @@ table.n th,table.n td{border-bottom:1px solid var(--line);padding:6px;text-align
   body:not(.editing) #main{display:none}
   body.editing .back{display:inline-block}
 }
+.ilgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}
+.ilgrid figure{margin:0}
+.ilgrid figcaption{font-weight:700;font-size:13.5px;margin-bottom:4px}
+.ilgrid .ok{color:#1a8f4c}.ilgrid .bad{color:#c2410c}
+svg.us{width:100%;height:auto;display:block;border-radius:12px;background:#000}
+.ilt{fill:#ffd24a;font:600 9.5px "Kantumruy Pro",sans-serif;paint-order:stroke;stroke:#000;stroke-width:2.5px}
+.ilsigns{margin-top:10px;font-size:14px}.ilsigns ul{margin:4px 0 0;padding-left:20px}
 #printArea{display:none}
 @media print{
   @page{size:A4;margin:16mm 15mm}
@@ -112,6 +119,7 @@ table.n th,table.n td{border-bottom:1px solid var(--line);padding:6px;text-align
 </dialog>
 
 <script src="templates.js"></script>
+<script src="illus.js"></script>
 <script>
 const $ = s => document.querySelector(s);
 const store = {get(k,d){try{const v=localStorage.getItem('sono_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('sono_'+k,JSON.stringify(v))}catch(e){}}};
@@ -195,6 +203,7 @@ function renderEditor(){
     <label class="f">LMP (ថ្ងៃទី១ រដូវចុងក្រោយ)<input type="date" data-p="lmp" value="${esc(pat.lmp)}"></label>
     <label class="f">CRL (mm)<input data-p="crl" value="${esc(pat.crl)}" inputmode="decimal"></label>
   </div><div id="obRes" style="margin-top:8px"></div></div>`;
+  h+=IL.panel(t.id);
   h+=`<div class="card"><h2>📝 ${esc(t.km)}</h2><div class="muted" style="margin-bottom:8px">បំពេញប្រអប់ពណ៌លឿង · ជ្រើសពីបញ្ជីទម្លាក់ · ✕ ដើម្បីដកប្រយោគចេញ · ប្រយោគជម្រើស (optional) — លុបអក្សរចេញបើមិនចង់ប្រើ</div>`;
   model.forEach((sec,si)=>{
     h+=`<div class="sec">${sec.label?`<div class="sec-t">${sec.label}</div>`:'<div class="sec-t">TITLE</div>'}`;
@@ -315,6 +324,7 @@ function openNormals(){$('#normTbl').innerHTML='<tr><th>Organ / measure</th><th>
 function openSettings(){$('#sClinic').value=S.clinic||'';$('#sAddr').value=S.addr||'';$('#sDoc').value=S.doc||'';$('#dlgSet').showModal()}
 function saveSettings(){S={clinic:$('#sClinic').value.trim(),addr:$('#sAddr').value.trim(),doc:$('#sDoc').value.trim()};store.set('settings',S);$('#dlgSet').close();toast('✓ រក្សាទុករួច')}
 
+document.body.insertAdjacentHTML("beforeend", IL.DEFS);
 renderList();
 </script>
 </body>
