@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SonoReport — គំរូរបាយការណ៍អេកូ</title>
+<meta name="theme-color" content="#1f6feb">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SonoReport">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#15181d;--dim:#6b7280;--line:#e3e6ea;--accent:#1f6feb;--accent-soft:#e8f0fe;--field:#fffbea;--fieldline:#e9c46a;--radius:14px}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1216;--card:#171b21;--ink:#e8eaed;--dim:#9aa4b2;--line:#272d36;--accent:#4c8dff;--accent-soft:#19243a;--field:#2a2615;--fieldline:#8a7430}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:"Kantumruy Pro",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:15px;line-height:1.6}
+header{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line);padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top));display:flex;align-items:center;gap:10px}
+header h1{font-size:17px;margin:0;font-weight:700;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+button{font-family:inherit;font-size:14px;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 13px;cursor:pointer}
+button:active{transform:scale(.98)}
+.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.layout{display:grid;grid-template-columns:330px 1fr;height:calc(100vh - 58px)}
+#side{border-right:1px solid var(--line);overflow:auto;background:var(--card);padding:10px}
+#main{overflow:auto;padding:14px}
+.search{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);margin-bottom:8px}
+.cat{font-size:12px;font-weight:700;color:var(--dim);margin:12px 4px 4px;text-transform:uppercase;letter-spacing:.3px}
+.item{display:block;width:100%;text-align:left;border:0;background:transparent;padding:8px 10px;border-radius:9px;font-weight:500}
+.item small{display:block;color:var(--dim);font-size:11.5px;font-weight:400;line-height:1.3}
+.item:hover{background:var(--bg)}
+.item.on{background:var(--accent-soft);color:var(--accent)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:12px}
+.card h2{font-size:15px;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+label.f{display:flex;flex-direction:column;font-size:12px;color:var(--dim);gap:3px}
+label.f input,label.f select{font:inherit;font-size:15px;color:var(--ink);padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg)}
+.sec{margin-bottom:10px}
+.sec-t{font-size:12.5px;font-weight:700;color:var(--accent);margin:6px 0 4px}
+.line{display:flex;gap:6px;align-items:flex-start;padding:6px 8px;border:1px solid var(--line);border-radius:10px;margin-bottom:6px;background:var(--bg);font-size:14.5px}
+.line .txt{flex:1;min-width:0;line-height:2}
+.line.off{opacity:.38}.line.off .txt{text-decoration:line-through}
+.line .x{flex:none;padding:2px 8px;font-size:13px;border-radius:8px}
+.txt input,.txt select{font:inherit;font-size:14px;color:var(--ink);background:var(--field);border:1px solid var(--fieldline);border-radius:6px;padding:1px 5px;margin:0 2px;max-width:100%}
+.txt input{min-width:3.2em}
+.addline{display:flex;gap:6px}
+.addline input{flex:1;font:inherit;padding:7px 10px;border:1px dashed var(--line);border-radius:9px;background:transparent;color:var(--ink)}
+textarea#out{width:100%;min-height:340px;font:14px/1.55 ui-monospace,Menlo,Consolas,monospace;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.muted{color:var(--dim);font-size:12.5px}
+.pill{display:inline-block;background:var(--accent-soft);color:var(--accent);border-radius:20px;padding:2px 10px;font-size:13px;font-weight:600;margin:2px 4px 2px 0}
+.empty{color:var(--dim);text-align:center;padding:60px 20px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111;color:#fff;padding:9px 16px;border-radius:20px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:99}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);max-width:720px;width:94vw;padding:16px}
+dialog::backdrop{background:rgba(0,0,0,.4)}
+table.n{width:100%;border-collapse:collapse;font-size:13.5px}
+table.n th,table.n td{border-bottom:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}
+.back{display:none}
+@media (max-width:820px){
+  .layout{display:block;height:auto}
+  #side{border-right:0;min-height:calc(100vh - 58px)}
+  body.editing #side{display:none}
+  body:not(.editing) #main{display:none}
+  body.editing .back{display:inline-block}
+}
+#printArea{display:none}
+@media print{
+  @page{size:A4;margin:16mm 15mm}
+  body{background:#fff;color:#000}
+  header,.layout,#toast,dialog{display:none!important}
+  #printArea{display:block;font-family:"Times New Roman",Georgia,serif;font-size:12pt;line-height:1.45;color:#000}
+  #printArea .ph{text-align:center;border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:10px}
+  #printArea .ph b{font-size:16pt;display:block;font-family:"Kantumruy Pro",sans-serif}
+  #printArea table{width:100%;border-collapse:collapse;margin-bottom:12px;font-size:11pt}
+  #printArea td{padding:2px 4px}
+  #printArea .body{white-space:pre-wrap}
+  #printArea .sig{margin-top:40px;text-align:right}
+}
+</style>
+</head>
+<body>
+<header>
+  <button class="back" onclick="document.body.classList.remove('editing')">‹</button>
+  <h1>🩻 SonoReport — គំរូរបាយការណ៍អេកូ</h1>
+  <button onclick="openNormals()" title="តម្លៃធម្មតា">📏</button>
+  <button onclick="openSettings()" title="ការកំណត់">⚙️</button>
+</header>
+<div class="layout">
+  <aside id="side">
+    <input class="search" id="q" placeholder="🔍 ស្វែងរក (ឧ. liver, គ្រួស, DVT)…" oninput="renderList()">
+    <div id="list"></div>
+  </aside>
+  <main id="main"><div class="empty">← ជ្រើសរើសគំរូរបាយការណ៍ពីបញ្ជីខាងឆ្វេង</div></main>
+</div>
+<div id="printArea"></div>
+<div id="toast"></div>
+
+<dialog id="dlgNormals">
+  <div class="bar" style="justify-content:space-between"><h2 style="margin:0;font-size:16px">📏 តម្លៃយោងធម្មតា (មនុស្សពេញវ័យ)</h2><button onclick="dlgNormals.close()">បិទ</button></div>
+  <div style="overflow:auto;margin-top:10px"><table class="n" id="normTbl"></table></div>
+  <p class="muted">តម្លៃយោងទូទៅ — អាចខុសបន្តិចតាម protocol មន្ទីរពេទ្យ។</p>
+</dialog>
+
+<dialog id="dlgSet">
+  <h2 style="margin:0 0 10px;font-size:16px">⚙️ ការកំណត់ (រក្សាទុកលើឧបករណ៍នេះ)</h2>
+  <div class="grid" style="grid-template-columns:1fr">
+    <label class="f">ឈ្មោះគ្លីនិក (ក្បាលរបាយការណ៍)<input id="sClinic"></label>
+    <label class="f">អាសយដ្ឋាន / ទូរស័ព្ទ<input id="sAddr"></label>
+    <label class="f">ឈ្មោះវេជ្ជបណ្ឌិត (ហត្ថលេខា)<input id="sDoc"></label>
+  </div>
+  <div class="bar" style="margin-top:12px;justify-content:flex-end"><button onclick="dlgSet.close()">បោះបង់</button><button class="primary" onclick="saveSettings()">រក្សាទុក</button></div>
+</dialog>
+
+<script src="templates.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const store = {get(k,d){try{const v=localStorage.getItem('sono_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('sono_'+k,JSON.stringify(v))}catch(e){}}};
+let S = store.get('settings',{clinic:'SOPHEAK VISAL CLINIC',addr:'',doc:''});
+let cur = null, model = null, manual = false;
+const pat = {name:'',age:'',sex:'F',date:new Date().toISOString().slice(0,10),pid:'',ref:'',lmp:'',crl:''};
+
+function toast(m){const t=$('#toast');t.textContent=m;t.style.opacity=1;clearTimeout(t._h);t._h=setTimeout(()=>t.style.opacity=0,1800)}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+
+/* ---------- list ---------- */
+function renderList(){
+  const q = $('#q').value.trim().toLowerCase();
+  let h='';
+  for(const [ck,cn] of CATS){
+    const items = TEMPLATES.filter(t=>t.cat===ck && (!q || (t.km+' '+t.title+' '+t.id+' '+(t.c||[]).join(' ')).toLowerCase().includes(q)));
+    if(!items.length) continue;
+    h += `<div class="cat">${esc(cn)}</div>`;
+    for(const t of items) h += `<button class="item ${cur&&cur.id===t.id?'on':''}" onclick="pick('${t.id}')">${esc(t.km)}<small>${esc(t.title)}</small></button>`;
+  }
+  $('#list').innerHTML = h || '<div class="empty">រកមិនឃើញ</div>';
+}
+
+/* ---------- parse tokens ---------- */
+function parse(str){
+  const parts=[]; const re=/\[([^\[\]]+)\]/g; let m, last=0;
+  while((m=re.exec(str))){
+    if(m.index>last) parts.push({t:'s',v:str.slice(last,m.index)});
+    const c=m[1];
+    if(c==='__') parts.push({t:'i',v:'',ph:''});
+    else if(c.includes(' / ')) { const o=c.split(' / '); parts.push({t:'c',o,v:o[0]}); }
+    else if(/^[\d\s.,x×<>–\-]+$/.test(c)) parts.push({t:'i',v:'',ph:c});
+    else parts.push({t:'i',v:c,ph:'',opt:true});
+    last=re.lastIndex;
+  }
+  if(last<str.length) parts.push({t:'s',v:str.slice(last)});
+  return {parts,off:false};
+}
+
+function findingsFor(t){
+  if(t.f) return t.f.slice();
+  const sex = t.sex || pat.sex; const out=[];
+  for(const [k,line,sx] of ABD_BASE){
+    if(sx && sx!==sex) continue;
+    if(t.o && k in t.o){ const v=t.o[k]; if(v==null) continue; (Array.isArray(v)?v:[v]).forEach(x=>out.push(x)); }
+    else out.push(line);
+  }
+  return out;
+}
+
+function build(){
+  const t=cur;
+  model = [
+    {k:'title',label:'',lines:[parse(t.title)]},
+    {k:'ind',label:'INDICATION',lines:[parse(t.ind||'[__]')]},
+    {k:'tech',label:'TECHNIQUE',lines:[parse(t.tech||TECH_ABD)]},
+    {k:'f',label:'FINDINGS',lines:findingsFor(t).map(parse),add:true},
+    {k:'c',label:'CONCLUSION',lines:t.c.map(parse),add:true}
+  ];
+}
+
+function pick(id){
+  cur = TEMPLATES.find(t=>t.id===id); manual=false;
+  if(cur.sex) pat.sex=cur.sex;
+  build(); renderEditor(); renderList();
+  document.body.classList.add('editing'); $('#main').scrollTop=0; window.scrollTo(0,0);
+}
+
+/* ---------- editor ---------- */
+function renderEditor(){
+  const t=cur;
+  let h=`<div class="card"><h2>👤 ព័ត៌មានអ្នកជំងឺ</h2><div class="grid">
+    <label class="f">ឈ្មោះ<input data-p="name" value="${esc(pat.name)}"></label>
+    <label class="f">អាយុ<input data-p="age" value="${esc(pat.age)}" inputmode="numeric"></label>
+    <label class="f">ភេទ<select data-p="sex" ${t.sex?'disabled':''}><option value="F" ${pat.sex==='F'?'selected':''}>ស្រី (F)</option><option value="M" ${pat.sex==='M'?'selected':''}>ប្រុស (M)</option></select></label>
+    <label class="f">កាលបរិច្ឆេទ<input type="date" data-p="date" value="${esc(pat.date)}"></label>
+    <label class="f">លេខសម្គាល់ (ID)<input data-p="pid" value="${esc(pat.pid)}"></label>
+    <label class="f">វេជ្ជបណ្ឌិតបញ្ជូន<input data-p="ref" value="${esc(pat.ref)}"></label>
+  </div></div>`;
+  if(t.ob) h+=`<div class="card"><h2>🤰 គណនាអាយុគភ៌</h2><div class="grid">
+    <label class="f">LMP (ថ្ងៃទី១ រដូវចុងក្រោយ)<input type="date" data-p="lmp" value="${esc(pat.lmp)}"></label>
+    <label class="f">CRL (mm)<input data-p="crl" value="${esc(pat.crl)}" inputmode="decimal"></label>
+  </div><div id="obRes" style="margin-top:8px"></div></div>`;
+  h+=`<div class="card"><h2>📝 ${esc(t.km)}</h2><div class="muted" style="margin-bottom:8px">បំពេញប្រអប់ពណ៌លឿង · ជ្រើសពីបញ្ជីទម្លាក់ · ✕ ដើម្បីដកប្រយោគចេញ · ប្រយោគជម្រើស (optional) — លុបអក្សរចេញបើមិនចង់ប្រើ</div>`;
+  model.forEach((sec,si)=>{
+    h+=`<div class="sec">${sec.label?`<div class="sec-t">${sec.label}</div>`:'<div class="sec-t">TITLE</div>'}`;
+    sec.lines.forEach((ln,li)=>{
+      h+=`<div class="line ${ln.off?'off':''}"><div class="txt">`;
+      ln.parts.forEach((p,pi)=>{
+        const id=`${si}_${li}_${pi}`;
+        if(p.t==='s') h+=esc(p.v);
+        else if(p.t==='c') h+=`<select data-id="${id}">${p.o.map(o=>`<option ${o===p.v?'selected':''}>${esc(o)}</option>`).join('')}<option value="" ${p.v===''?'selected':''}>— (ដកចេញ)</option></select>`;
+        else { const w=Math.max(3.2,Math.min(40,(p.v||p.ph||'').length*0.62+1.6)); h+=`<input data-id="${id}" value="${esc(p.v)}" placeholder="${esc(p.ph||'…')}" style="width:${w}em">`; }
+      });
+      h+=`</div>${(sec.k==='f'||sec.k==='c')?`<button class="x" data-off="${si}_${li}">${ln.off?'↺':'✕'}</button>`:''}</div>`;
+    });
+    if(sec.add) h+=`<div class="addline"><input placeholder="+ បន្ថែមប្រយោគ (ចុច Enter)" data-add="${si}"></div>`;
+    h+=`</div>`;
+  });
+  h+=`</div>
+  <div class="card"><div class="bar" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0">📄 របាយការណ៍ចុងក្រោយ</h2><span class="muted" id="manualTag"></span></div>
+    <textarea id="out" spellcheck="false"></textarea>
+    <div class="bar" style="margin-top:10px">
+      <button class="primary" onclick="copyOut()">📋 ចម្លង</button>
+      <button class="primary" onclick="printOut()">🖨️ បោះពុម្ព / PDF</button>
+      <button onclick="resetManual()" id="btnSync" style="display:none">↻ យកពីទម្រង់វិញ</button>
+      <button onclick="pick(cur.id)">🗑️ ចាប់ផ្តើមថ្មី</button>
+    </div></div>`;
+  $('#main').innerHTML=h;
+  bind(); refresh();
+}
+
+function bind(){
+  const m=$('#main');
+  m.querySelectorAll('[data-p]').forEach(el=>el.addEventListener('input',()=>{
+    const k=el.dataset.p; pat[k]=el.value;
+    if(k==='sex' && cur.base==='abd' && !cur.sex){ build(); renderEditor(); return; }
+    refresh();
+  }));
+  m.querySelectorAll('[data-id]').forEach(el=>el.addEventListener('input',()=>{
+    const [si,li,pi]=el.dataset.id.split('_').map(Number); const p=model[si].lines[li].parts[pi]; p.v=el.value;
+    if(el.tagName==='INPUT') el.style.width=Math.max(3.2,Math.min(40,(el.value||p.ph||'').length*0.62+1.6))+'em';
+    refresh();
+  }));
+  m.querySelectorAll('[data-off]').forEach(el=>el.addEventListener('click',()=>{
+    const [si,li]=el.dataset.off.split('_').map(Number); const ln=model[si].lines[li]; ln.off=!ln.off;
+    el.closest('.line').classList.toggle('off',ln.off); el.textContent=ln.off?'↺':'✕'; refresh();
+  }));
+  m.querySelectorAll('[data-add]').forEach(el=>el.addEventListener('keydown',e=>{
+    if(e.key==='Enter' && el.value.trim()){ model[+el.dataset.add].lines.push(parse(el.value.trim())); renderEditor(); }
+  }));
+  const out=$('#out'); out.addEventListener('input',()=>{manual=true;syncTag()});
+}
+
+function lineText(ln){return ln.parts.map(p=>p.t==='s'?p.v:(p.v!==''?p.v:(p.opt||p.t==='c'?'':'___'))).join('').replace(/\s{2,}/g,' ').replace(/\s+([.,;)])/g,'$1').replace(/\(\s*\)/g,'').trim()}
+
+function reportBody(){
+  const L=[];
+  for(const sec of model){
+    const lines=sec.lines.filter(l=>!l.off).map(lineText).filter(Boolean);
+    if(sec.k==='title'){L.push(lines.join(' ').toUpperCase(),'');continue}
+    if(sec.k==='ind'||sec.k==='tech'){L.push(`${sec.label}: ${lines.join(' ')}`);if(sec.k==='tech')L.push('');continue}
+    L.push(sec.label+':');
+    if(sec.k==='f') lines.forEach(x=>L.push('- '+x));
+    else if(lines.length===1) L.push(lines[0]); else lines.forEach(x=>L.push('- '+x));
+    L.push('');
+  }
+  return L.join('\n').trim();
+}
+function patHeader(){
+  const sex=pat.sex==='M'?'Male':'Female';
+  return `Patient: ${pat.name||'___'}    Age: ${pat.age||'___'}    Sex: ${sex}\nDate: ${fmtDate(pat.date)}    ID: ${pat.pid||'___'}${pat.ref?`    Referred by: ${pat.ref}`:''}`;
+}
+function fmtDate(d){if(!d)return '___';const [y,m,dd]=d.split('-');return `${dd}/${m}/${y}`}
+
+function refresh(){
+  if(!manual) $('#out').value = patHeader()+'\n\n'+reportBody();
+  syncTag();
+  if(cur.ob) obCalc();
+}
+function syncTag(){$('#manualTag').textContent=manual?'✏️ កែដោយដៃ (ទម្រង់មិនធ្វើបច្ចុប្បន្នភាពទៀត)':'';$('#btnSync').style.display=manual?'':'none'}
+function resetManual(){manual=false;refresh()}
+
+/* ---------- OB calc ---------- */
+function addDays(d,n){const x=new Date(d+'T00:00:00');x.setDate(x.getDate()+n);return x}
+function f2(x){return String(x).padStart(2,'0')}
+function dstr(x){return `${f2(x.getDate())}/${f2(x.getMonth()+1)}/${x.getFullYear()}`}
+function obCalc(){
+  let h='';
+  if(pat.lmp && pat.date){
+    const days=Math.round((new Date(pat.date)-new Date(pat.lmp))/864e5);
+    if(days>=0&&days<320) h+=`<span class="pill">GA តាម LMP: ${Math.floor(days/7)}w ${days%7}d</span><span class="pill">EDD: ${dstr(addDays(pat.lmp,280))}</span>`;
+  }
+  const crl=parseFloat(pat.crl);
+  if(crl>0 && crl<=90){
+    const ga=Math.round(8.052*Math.sqrt(crl)+23.73);
+    const edd=addDays(pat.date, 280-ga);
+    h+=`<span class="pill">GA តាម CRL: ${Math.floor(ga/7)}w ${ga%7}d</span><span class="pill">EDD តាម CRL: ${dstr(edd)}</span>`;
+  }
+  const el=$('#obRes'); if(el) el.innerHTML = h || '<span class="muted">បញ្ចូល LMP ឬ CRL ដើម្បីគណនា</span>';
+}
+
+/* ---------- output ---------- */
+async function copyOut(){
+  const v=$('#out').value;
+  try{await navigator.clipboard.writeText(v);toast('✓ បានចម្លង')}
+  catch(e){const o=$('#out');o.select();document.execCommand('copy');toast('✓ បានចម្លង')}
+}
+function printOut(){
+  const txt=$('#out').value;
+  const [head,...rest]=txt.split('\n\n');
+  const body=esc(rest.join('\n\n')).replace(/^([A-Z][A-Z \/–\-()]+:)/gm,'<b>$1</b>');
+  $('#printArea').innerHTML=`<div class="ph"><b>${esc(S.clinic||'')}</b>${esc(S.addr||'')}</div>
+    <div class="body" style="margin-bottom:10px">${esc(head)}</div><div class="body">${body}</div>
+    <div class="sig">Sonographer / Radiologist<br><br><br>${esc(S.doc||'..............................')}</div>`;
+  setTimeout(()=>window.print(),50);
+}
+
+/* ---------- dialogs ---------- */
+function openNormals(){$('#normTbl').innerHTML='<tr><th>Organ / measure</th><th>Normal</th><th>Note</th></tr>'+NORMALS.map(r=>`<tr><td>${esc(r[0])}</td><td><b>${esc(r[1])}</b></td><td>${esc(r[2])}</td></tr>`).join('');$('#dlgNormals').showModal()}
+function openSettings(){$('#sClinic').value=S.clinic||'';$('#sAddr').value=S.addr||'';$('#sDoc').value=S.doc||'';$('#dlgSet').showModal()}
+function saveSettings(){S={clinic:$('#sClinic').value.trim(),addr:$('#sAddr').value.trim(),doc:$('#sDoc').value.trim()};store.set('settings',S);$('#dlgSet').close();toast('✓ រក្សាទុករួច')}
+
+renderList();
+</script>
+</body>
+</html>
