@@ -45,7 +45,7 @@ label.f input,label.f select{font:inherit;font-size:15px;color:var(--ink);paddin
 .txt input{min-width:3.2em}
 .addline{display:flex;gap:6px}
 .addline input{flex:1;font:inherit;padding:7px 10px;border:1px dashed var(--line);border-radius:9px;background:transparent;color:var(--ink)}
-textarea#out{width:100%;min-height:340px;font:14px/1.55 ui-monospace,Menlo,Consolas,monospace;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+textarea#out{width:100%;min-height:340px;overflow:hidden;resize:none;white-space:pre-wrap;font:14px/1.55 ui-monospace,Menlo,Consolas,monospace;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .muted{color:var(--dim);font-size:12.5px}
 .pill{display:inline-block;background:var(--accent-soft);color:var(--accent);border-radius:20px;padding:2px 10px;font-size:13px;font-weight:600;margin:2px 4px 2px 0}
@@ -79,6 +79,11 @@ table.n th,table.n td{border-bottom:1px solid var(--line);padding:6px;text-align
 svg.us{width:100%;height:auto;display:block;border-radius:12px;background:#000}
 .ilt{fill:#ffd24a;font:600 9.5px "Kantumruy Pro",sans-serif;paint-order:stroke;stroke:#000;stroke-width:2.5px}
 .ilsigns{margin-top:10px;font-size:14px}.ilsigns ul{margin:4px 0 0;padding-left:20px}
+#dlgOut{max-width:900px;width:98vw;max-height:96vh;padding:12px;background:#e9ecef;color:#000}
+#dlgOut .paper{background:#fff;color:#000;padding:28px 32px;font-family:'Times New Roman',Georgia,serif;font-size:15px;line-height:1.55;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+#dlgOut .ph{text-align:center;border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:12px}#dlgOut .ph b{font-size:20px;font-family:'Kantumruy Pro',sans-serif}
+#dlgOut .pb{white-space:pre-wrap;margin-bottom:12px}#dlgOut .sig{margin-top:36px;text-align:right}
+@media (max-width:600px){#dlgOut .paper{padding:16px;font-size:13.5px}}
 #printArea{display:none}
 @media print{
   @page{size:A4;margin:16mm 15mm}
@@ -203,7 +208,7 @@ function pick(id){
   cur = TEMPLATES.find(t=>t.id===id); manual=false;
   if(cur.sex) pat.sex=cur.sex;
   build(); renderEditor(); renderList();
-  document.body.classList.add('editing'); $('#main').scrollTop=0; window.scrollTo(0,0);
+  document.body.classList.add('editing'); $('#main').scrollTop=0; window.scrollTo(0,0); fitOut();
 }
 
 /* ---------- editor ---------- */
@@ -239,7 +244,7 @@ function renderEditor(){
     h+=`</div>`;
   });
   h+=`</div>
-  <div class="card"><div class="bar" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0">${tr('final')}</h2><span class="muted" id="manualTag"></span></div>
+  <div class="card"><div class="bar" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0">${tr('final')}</h2><span class="muted" id="manualTag"></span><button onclick="fullOut()">⛶ ${tr('fullview')}</button></div>
     <textarea id="out" spellcheck="false"></textarea>
     <div class="bar" style="margin-top:10px">
       <button class="primary" onclick="copyOut()">${tr('copy')}</button>
@@ -270,7 +275,7 @@ function bind(){
   m.querySelectorAll('[data-add]').forEach(el=>el.addEventListener('keydown',e=>{
     if(e.key==='Enter' && el.value.trim()){ model[+el.dataset.add].lines.push(parse(el.value.trim())); renderEditor(); }
   }));
-  const out=$('#out'); out.addEventListener('input',()=>{manual=true;syncTag()});
+  const out=$('#out'); out.addEventListener('input',()=>{manual=true;syncTag();fitOut()});
 }
 
 function lineText(ln){return ln.parts.map(p=>p.t==='s'?p.v:(p.v!==''?p.v:(p.opt||p.t==='c'?'':'___'))).join('').replace(/\s{2,}/g,' ').replace(/\s+([.,;)])/g,'$1').replace(/\(\s*\)/g,'').trim()}
@@ -294,9 +299,15 @@ function patHeader(){
 }
 function fmtDate(d){if(!d)return '___';const [y,m,dd]=d.split('-');return `${dd}/${m}/${y}`}
 
+function fitOut(){const o=$('#out');if(!o)return;o.style.height='auto';o.style.height=(o.scrollHeight+4)+'px'}
+window.addEventListener('resize',fitOut);
+function fullOut(){let d=$('#dlgOut');if(!d){d=document.createElement('dialog');d.id='dlgOut';document.body.appendChild(d)}
+  const txt=$('#out').value;const [head,...rest]=txt.split('\n\n');const body=esc(rest.join('\n\n')).replace(/^([A-Z][A-Z \/–\-()]+:)/gm,'<b>$1</b>');
+  d.innerHTML=`<div class="bar" style="justify-content:flex-end;gap:8px;position:sticky;top:0;background:#fff;padding-bottom:8px"><button class="primary" onclick="copyOut()">${tr('copy')}</button><button class="primary" onclick="dlgOut.close();printOut()">${tr('print')}</button><button onclick="dlgOut.close()">✕</button></div><div class="paper"><div class="ph"><b>${esc(S.clinic||'')}</b><div>${esc(S.addr||'')}</div></div><div class="pb">${esc(head)}</div><div class="pb">${body}</div><div class="sig">Sonographer / Radiologist<br><br><br>${esc(S.doc||'..............................')}</div></div>`;
+  d.showModal()}
 function refresh(){
   if(!manual) $('#out').value = patHeader()+'\n\n'+reportBody();
-  syncTag();
+  syncTag(); fitOut(); requestAnimationFrame(fitOut);
   if(cur.ob) obCalc();
 }
 function syncTag(){$('#manualTag').textContent=manual?tr('manual'):'';$('#btnSync').style.display=manual?'':'none'}

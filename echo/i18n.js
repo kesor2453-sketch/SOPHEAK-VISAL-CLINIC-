@@ -17,6 +17,7 @@ const UI = {
   addLine: { km: '+ បន្ថែមប្រយោគ (ចុច Enter)', en: '+ Add a sentence (press Enter)', fr: '+ Ajouter une phrase (Entrée)' },
   remove: { km: '— (ដកចេញ)', en: '— (remove)', fr: '— (retirer)' },
   final: { km: '📄 របាយការណ៍ចុងក្រោយ', en: '📄 Final report', fr: '📄 Compte rendu final' },
+  fullview: { km: 'មើលពេញអេក្រង់', en: 'Full screen', fr: 'Plein écran' },
   manual: { km: '✏️ កែដោយដៃ (ទម្រង់មិនធ្វើបច្ចុប្បន្នភាពទៀត)', en: '✏️ Edited by hand (form no longer updates it)', fr: '✏️ Modifié à la main (le formulaire ne le met plus à jour)' },
   copy: { km: '📋 ចម្លង', en: '📋 Copy', fr: '📋 Copier' }, print: { km: '🖨️ បោះពុម្ព / PDF', en: '🖨️ Print / PDF', fr: '🖨️ Imprimer / PDF' },
   sync: { km: '↻ យកពីទម្រង់វិញ', en: '↻ Rebuild from form', fr: '↻ Reconstruire depuis le formulaire' }, restart: { km: '🗑️ ចាប់ផ្តើមថ្មី', en: '🗑️ Start over', fr: '🗑️ Recommencer' },
