@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ការព្យាបាល — Treatment guide</title>
+<meta name="theme-color" content="#2b8a3e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/clinic.css">
+<style>
+.wrap{display:grid;grid-template-columns:300px 1fr;gap:14px;max-width:1180px;margin:0 auto;padding:14px}
+#side{position:sticky;top:70px;align-self:start;max-height:calc(100vh - 84px);overflow:auto}
+.search{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);margin-bottom:8px}
+.cat{font-size:12px;font-weight:700;color:var(--dim);margin:12px 4px 4px;text-transform:uppercase}
+.item{display:block;width:100%;text-align:left;border:0;background:transparent;padding:8px 10px;border-radius:9px;font-weight:500}
+.item small{display:block;color:var(--dim);font-size:11.5px;font-weight:400}
+.item:hover{background:var(--card)}.item.on{background:var(--accent-soft);color:var(--accent)}
+.sec{border-left:4px solid var(--line);padding:2px 0 2px 12px;margin:14px 0}
+.sec h3{margin:0 0 4px;font-size:14.5px}
+.sec.c{border-color:#868e96}.sec.d{border-color:#1f6feb}.sec.t{border-color:#2b8a3e}.sec.r{border-color:#c62828;background:var(--bad-soft);border-radius:0 10px 10px 0;padding:8px 12px}.sec.p{border-color:#e8590c}
+.sec.r h3{color:var(--bad)}
+.icd{font-size:12px;color:var(--dim);font-weight:500;margin-left:6px}
+#back{display:none}
+@media(max-width:820px){.wrap{grid-template-columns:1fr;padding:10px}#side{position:static;max-height:none}body.det #side{display:none}body:not(.det) #main{display:none}#back{display:inline-block}}
+@media print{#side,.noprint{display:none!important}.wrap{display:block;padding:0}}
+</style>
+</head>
+<body>
+<header class="top"><a class="home" href="../clinic/" title="Home">🏠</a><h1 id="ttl"></h1><span id="ls"></span></header>
+<div class="wrap">
+  <aside id="side"><input class="search" id="q" type="search"><div id="list"></div></aside>
+  <section id="main"></section>
+</div>
+<script src="../assets/lang.js"></script>
+<script src="d1.js"></script>
+<script src="d2.js"></script>
+<script>
+const I = () => ({ km: 0, en: 1, fr: 2 })[LANG];
+const X = a => Array.isArray(a) ? a[I()] : L(a);
+const U = {
+  ttl: { km: 'មគ្គុទ្ទេសក៍ព្យាបាល', en: 'Treatment guide', fr: 'Guide thérapeutique' },
+  q: { km: '🔍 ស្វែងរកជំងឺ ឬថ្នាំ…', en: '🔍 Search disease or drug…', fr: '🔍 Rechercher maladie ou médicament…' },
+  cats: { inf: { km: 'ជំងឺឆ្លង', en: 'Infections', fr: 'Infections' }, resp: { km: 'ផ្លូវដង្ហើម • ត្រចៀក ច្រមុះ បំពង់ក', en: 'Respiratory • ENT', fr: 'Respiratoire • ORL' }, gi: { km: 'រំលាយអាហារ', en: 'Digestive', fr: 'Digestif' }, uro: { km: 'ផ្លូវនោម • រោគស្ត្រី', en: 'Urinary • Gynae', fr: 'Urinaire • Gynéco' }, skin: { km: 'ស្បែក • ភ្នែក', en: 'Skin • Eye', fr: 'Peau • Œil' }, chronic: { km: 'ជំងឺរ៉ាំរ៉ៃ', en: 'Chronic disease', fr: 'Maladies chroniques' }, pain: { km: 'ឈឺចាប់ • សន្លាក់', en: 'Pain • Joints', fr: 'Douleur • Articulations' }, allergy: { km: 'អាឡែហ្ស៊ី', en: 'Allergy', fr: 'Allergie' }, other: { km: 'ផ្សេងៗ', en: 'Other', fr: 'Autres' } },
+  s: { c: { km: '🦠 មូលហេតុ', en: '🦠 Cause', fr: '🦠 Cause' }, d: { km: '🔎 រោគសញ្ញា និងការវិនិច្ឆ័យ', en: '🔎 Symptoms & diagnosis', fr: '🔎 Signes & diagnostic' }, t: { km: '💊 ការព្យាបាល', en: '💊 Treatment', fr: '💊 Traitement' }, r: { km: '🚨 សញ្ញាគ្រោះថ្នាក់ / បញ្ជូនបន្ត', en: '🚨 Red flags / refer', fr: '🚨 Signes d’alerte / adresser' }, p: { km: '🛡️ ការការពារ', en: '🛡️ Prevention', fr: '🛡️ Prévention' } },
+  empty: { km: 'ជ្រើសជំងឺពីបញ្ជី។', en: 'Choose a condition from the list.', fr: 'Choisissez une pathologie dans la liste.' },
+  none: { km: 'រកមិនឃើញ', en: 'No match', fr: 'Aucun résultat' },
+  back: { km: '← បញ្ជី', en: '← List', fr: '← Liste' }, copy: { km: '📋 ចម្លង', en: '📋 Copy', fr: '📋 Copier' }, copied: { km: 'បានចម្លង ✓', en: 'Copied ✓', fr: 'Copié ✓' }, print: { km: '🖨️ បោះពុម្ព', en: '🖨️ Print', fr: '🖨️ Imprimer' },
+  disc: { km: 'កម្រិតថ្នាំសម្រាប់មនុស្សធំ ដែលមានតម្រងនោម និងថ្លើមធម្មតា លុះត្រាតែបានបញ្ជាក់។ សូមផ្ទៀងផ្ទាត់អាឡែហ្ស៊ី ការមានផ្ទៃពោះ អន្តរកម្មថ្នាំ និងគោលការណ៍ក្រសួងសុខាភិបាល មុនចេញវេជ្ជបញ្ជា។ ជាជំនួយ មិនជំនួសការវិនិច្ឆ័យរបស់វេជ្ជបណ្ឌិតទេ។',
+    en: 'Doses are for adults with normal kidney and liver function unless stated. Check allergies, pregnancy, interactions and national (MoH) guidelines before prescribing. A decision aid — it does not replace clinical judgement.',
+    fr: 'Posologies adultes, fonctions rénale et hépatique normales, sauf mention. Vérifier allergies, grossesse, interactions et recommandations nationales avant de prescrire. Aide à la décision — ne remplace pas le jugement clinique.' }
+};
+let cur = (location.hash || '').slice(1) || null;
+const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+function hay(d) { return norm([d.icd, ...d.n, ...['c', 'd', 't'].flatMap(k => d[k].flat())].join(' ')); }
+function renderList() {
+  const q = norm($('#q').value.trim());
+  const items = TX.filter(d => !q || hay(d).includes(q));
+  let h = '';
+  for (const c of Object.keys(U.cats)) {
+    const g = items.filter(d => d.cat === c); if (!g.length) continue;
+    h += `<div class="cat">${esc(L(U.cats[c]))}</div>` + g.map(d => `<button class="item ${d.id === cur ? 'on' : ''}" data-id="${d.id}">${esc(X(d.n))}<small>${esc(LANG === 'en' ? d.n[2] : d.n[1])} · ${d.icd}</small></button>`).join('');
+  }
+  $('#list').innerHTML = h || `<p class="muted">${esc(L(U.none))}</p>`;
+  $$('#list .item').forEach(b => b.onclick = () => { cur = b.dataset.id; history.replaceState(null, '', '#' + cur); renderList(); renderMain(); document.body.classList.add('det'); scrollTo(0, 0); });
+}
+function textOf(d) {
+  return [X(d.n) + ` (${d.icd})`, ...['c', 'd', 't', 'r', 'p'].flatMap(k => ['', L(U.s[k]).replace(/^\S+\s/, '').toUpperCase(), ...d[k].map(x => '- ' + X(x))])].join('\n');
+}
+function renderMain() {
+  const d = TX.find(x => x.id === cur);
+  if (!d) { $('#main').innerHTML = `<div class="card"><p class="muted">${esc(L(U.empty))}</p><p class="disclaimer">${esc(L(U.disc))}</p></div>`; return; }
+  $('#main').innerHTML = `<div class="card">
+    <div class="row noprint" style="justify-content:space-between"><button id="back">${esc(L(U.back))}</button><span class="row"><button id="bCopy">${esc(L(U.copy))}</button><button id="bPrint">${esc(L(U.print))}</button></span></div>
+    <h2 style="font-size:20px;margin-top:8px">${esc(X(d.n))}<span class="icd">ICD-10 ${d.icd}</span></h2>
+    ${['c', 'd', 't', 'r', 'p'].map(k => `<div class="sec ${k}"><h3>${esc(L(U.s[k]))}</h3><ul class="list">${d[k].map(x => `<li>${esc(X(x))}</li>`).join('')}</ul></div>`).join('')}
+    <p class="disclaimer">${esc(L(U.disc))}</p></div>`;
+  $('#back').onclick = () => { document.body.classList.remove('det'); };
+  $('#bCopy').onclick = () => { navigator.clipboard?.writeText(textOf(d)); $('#bCopy').textContent = L(U.copied); setTimeout(() => $('#bCopy') && ($('#bCopy').textContent = L(U.copy)), 1500); };
+  $('#bPrint').onclick = () => print();
+}
+function render() {
+  document.title = L(U.ttl); $('#ttl').textContent = L(U.ttl); $('#q').placeholder = L(U.q);
+  renderList(); renderMain();
+}
+$('#q').oninput = renderList;
+if (cur) document.body.classList.add('det');
+$('#ls').append(langSelect(render)); render();
+</script>
+</body>
+</html>

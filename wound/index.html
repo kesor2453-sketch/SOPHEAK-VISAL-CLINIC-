@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ការលាងរបួស — Wound dressing</title>
+<meta name="theme-color" content="#d9480f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/clinic.css">
+<style>
+.sz{display:flex;gap:6px}.sz input{width:33%;min-width:0}
+.typeGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:12px}
+.typeGrid button{text-align:left;padding:10px 12px;font-weight:600}
+.typeGrid button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+#printArea{display:none}
+@media print{
+  body.pr-rec #rec .card:not(#outCard), body.pr-rec #outCard .noprint{display:none!important}
+  body.pr-rec #outCard textarea{display:none}
+  body.pr-rec #printArea, body.pr-pt #printArea{display:block!important;white-space:pre-wrap;font-size:13pt;line-height:1.6}
+  body.pr-rec main > :not(#printArea), body.pr-pt main > :not(#printArea){display:none!important}
+  body.pr-pt #printArea{white-space:normal}
+}
+.phead{text-align:center;border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:10px}
+.phead b{font-size:17pt}
+</style>
+</head>
+<body>
+<header class="top"><a class="home" href="../clinic/" title="Home">🏠</a><h1 id="ttl"></h1><span id="ls"></span></header>
+<main>
+  <div class="tabs" id="tabs"></div>
+  <section id="rec"></section>
+  <section id="guide" hidden></section>
+  <section id="pt" hidden></section>
+  <div id="printArea"></div>
+</main>
+<script src="../assets/lang.js"></script>
+<script src="data.js"></script>
+<script>
+const F = W.F;
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const addDays = (v, n) => { const [y, m, d] = v.split('-').map(Number); const x = new Date(y, m - 1, d + n); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
+const dmy = v => v ? v.split('-').reverse().join('/') : '';
+let tab = 'rec', ptType = 'surg';
+const fresh = () => ({ date: today(), visit: '1', type: '', bed: [], skin: [], edge: [], clean: ['ns'], act: [], dress: [], exu: 'none', exuT: '', tet: '', next: '' });
+let S = fresh();
+
+function chips(key, opts, multi = true) {
+  return `<div class="chips">${Object.entries(opts).map(([k, l]) => `<label class="chip"><input type="${multi ? 'checkbox' : 'radio'}" name="${key}" value="${k}" ${(multi ? S[key].includes(k) : S[key] === k) ? 'checked' : ''}>${esc(L(l))}</label>`).join('')}</div>`;
+}
+const sel = (key, opts) => `<select data-k="${key}">${opts.map(([v, l]) => `<option value="${v}" ${S[key] === v ? 'selected' : ''}>${esc(L(l))}</option>`).join('')}</select>`;
+const inp = (key, lab, type = 'text', ex = '') => `<label class="f"><span>${esc(L(lab))}</span><input data-k="${key}" type="${type}" value="${esc(S[key] ?? '')}" ${ex}></label>`;
+
+function renderRec() {
+  const exuO = Object.fromEntries(F.exuO);
+  $('#rec').innerHTML = `
+  <div class="card"><h2>${esc(L(F.pat))}</h2><div class="grid">
+    ${inp('name', F.name)}${inp('age', F.age, 'text', 'inputmode="numeric"')}
+    <label class="f"><span>${esc(L(F.sex))}</span>${sel('sex', F.sexO)}</label>
+    ${inp('date', F.date, 'date')}${inp('visit', F.visit, 'number', 'min="1"')}
+  </div></div>
+  <div class="card"><h2>${esc(L(F.wound))}</h2>
+    <div class="muted">${esc(L(F.type))}</div>
+    <div class="typeGrid">${Object.entries(W.TYPES).map(([k, l]) => `<button data-type="${k}" class="${S.type === k ? 'on' : ''}">${esc(L(l))}</button>`).join('')}</div>
+    <div class="grid">
+      <label class="f"><span>${esc(L(F.loc))}</span><input data-k="loc" value="${esc(S.loc ?? '')}" placeholder="${esc(L(F.locPh))}"></label>
+      ${inp('since', F.since, 'date')}
+      <label class="f wide"><span>${esc(L(F.size))}</span><span class="sz"><input data-k="l" type="number" step="0.1" inputmode="decimal" placeholder="L" value="${esc(S.l ?? '')}"><input data-k="w" type="number" step="0.1" inputmode="decimal" placeholder="W" value="${esc(S.w ?? '')}"><input data-k="d" type="number" step="0.1" inputmode="decimal" placeholder="D" value="${esc(S.d ?? '')}"></span></label>
+    </div>
+    <h3>${esc(L(F.bed))}</h3>${chips('bed', F.bedO)}
+    <h3>${esc(L(F.exu))}</h3>${chips('exu', exuO, false)}
+    <div class="grid" style="margin-top:8px"><label class="f"><span>${esc(L(F.exuT))}</span>${sel('exuT', F.exuTO)}</label>${inp('pain', F.pain, 'number', 'min="0" max="10" inputmode="numeric"')}</div>
+    <h3>${esc(L(F.edge))}</h3>${chips('edge', F.edgeO)}
+    <h3>${esc(L(F.skin))}</h3>${chips('skin', F.skinO)}
+    <div class="chips" style="margin-top:8px"><label class="chip"><input type="checkbox" data-b="odor" ${S.odor ? 'checked' : ''}>${esc(L(F.odor))}</label><label class="chip"><input type="checkbox" data-b="fever" ${S.fever ? 'checked' : ''}>${esc(L(F.fever))}</label></div>
+  </div>
+  <div class="card"><h2>${esc(L(F.proc))}</h2>
+    <h3>${esc(L(F.clean))}</h3>${chips('clean', F.cleanO)}
+    <h3>${esc(L(F.act))}</h3>${chips('act', F.actO)}
+    ${S.act.includes('sut') ? `<div class="grid" style="margin-top:8px">${inp('sutN', F.sutN, 'number', 'min="0"')}</div>` : ''}
+    <h3>${esc(L(F.dress))}</h3>${chips('dress', F.dressO)}
+    <div class="grid" style="margin-top:10px"><label class="f"><span>${esc(L(F.tet))}</span>${sel('tet', F.tetO)}</label>
+    <label class="f wide"><span>${esc(L(F.abxRx))}</span><input data-k="rx" value="${esc(S.rx ?? '')}"></label></div>
+  </div>
+  <div class="card"><h2>${esc(L(F.plan))}</h2><div class="grid">
+    ${inp('next', F.next, 'date')}${S.type === 'lac' || S.type === 'surg' ? inp('sutDue', F.sutDue, 'date') : ''}
+    <label class="f wide"><span>${esc(L(F.notes))}</span><textarea data-k="notes" rows="2">${esc(S.notes ?? '')}</textarea></label>
+  </div></div>
+  <div class="card" id="outCard"><h2>${esc(L(F.out))}</h2><textarea class="out" id="out"></textarea>
+    <div class="row noprint" style="margin-top:10px"><button class="primary" id="bCopy">${esc(L(W.ui.copy))}</button><button id="bPrint">${esc(L(W.ui.print))}</button><button id="bPt">${esc(L(W.ui.ptPrint))}</button><button id="bReset">${esc(L(W.ui.reset))}</button></div></div>`;
+  const R = $('#rec');
+  $$('[data-k]', R).forEach(el => el.oninput = () => { S[el.dataset.k] = el.value; build(); });
+  $$('[data-b]', R).forEach(el => el.onchange = () => { S[el.dataset.b] = el.checked; build(); });
+  $$('.chips input[name]', R).forEach(el => el.onchange = () => {
+    const k = el.name; if (el.type === 'radio') S[k] = el.value; else S[k] = $$(`input[name="${k}"]:checked`, R).map(x => x.value);
+    if (k === 'act') renderRec(); else build(); });
+  $$('[data-type]', R).forEach(b => b.onclick = () => { S.type = b.dataset.type; if (!S.next) S.next = addDays(S.date || today(), W.NEXT[S.type]); ptType = S.type;
+    if (S.type === 'burn' && !S.dress.length) S.dress = ['ssd']; if (S.type === 'abs' && !S.act.length) S.act = ['pack']; renderRec(); });
+  $('#bCopy').onclick = () => { navigator.clipboard?.writeText($('#out').value); $('#bCopy').textContent = L(W.ui.copied); setTimeout(() => $('#bCopy') && ($('#bCopy').textContent = L(W.ui.copy)), 1500); };
+  $('#bPrint').onclick = () => printRec();
+  $('#bPt').onclick = () => { ptType = S.type || 'surg'; printPt(); };
+  $('#bReset').onclick = () => { S = fresh(); renderRec(); };
+  build();
+}
+
+function list(arr, opts) { return arr.map(k => L(opts[k])).join(', '); }
+function build() {
+  const R = W.R, sep = LANG === 'km' ? '៖ ' : LANG === 'fr' ? ' : ' : ': ', dot = LANG === 'km' ? '។' : '.';
+  const sx = F.sexO.find(x => x[0] === S.sex);
+  const ln = [];
+  const c = CLINIC(); if (c.clinic) ln.push(c.clinic);
+  ln.push(L(R.head), '');
+  ln.push(`${L(R.pat)}${sep}${S.name || '___'}    ${L(R.age)}${sep}${S.age || '___'}    ${L(R.sex)}${sep}${S.sex ? L(sx[1]) : '___'}`);
+  ln.push(`${L(R.date)}${sep}${dmy(S.date) || '___'}    ${L(R.visit)}${sep}${S.visit || '___'}`, '');
+  ln.push(L(R.ass) + (LANG === 'km' ? '៖' : LANG === 'fr' ? ' :' : ':'));
+  let w = `- ${S.type ? L(W.TYPES[S.type]) : '___'}`;
+  if (S.loc) w += `, ${S.loc}`;
+  if (S.since && S.date) { const n = Math.round((new Date(S.date) - new Date(S.since)) / 864e5); if (n >= 0) w += ` (${L(R.day).replace('{n}', n)})`; }
+  ln.push(w + dot);
+  if (S.l || S.w) ln.push(`- ${L(F.size).replace(/\s*\(cm\).*/, '')}${sep}${[S.l, S.w, S.d].filter(Boolean).join(' × ')} cm${dot}`);
+  if (S.bed.length) ln.push(`- ${L(F.bed)}${sep}${list(S.bed, F.bedO)}${dot}`);
+  const exu = L(Object.fromEntries(F.exuO)[S.exu]); const exuT = S.exuT ? ', ' + L(Object.fromEntries(F.exuTO)[S.exuT]) : '';
+  ln.push(`- ${L(F.exu)}${sep}${exu}${exuT}${S.odor ? ', ' + L(F.odor).toLowerCase() : ''}${dot}`);
+  if (S.edge.length) ln.push(`- ${L(F.edge)}${sep}${list(S.edge, F.edgeO)}${dot}`);
+  if (S.skin.length) ln.push(`- ${L(F.skin)}${sep}${list(S.skin, F.skinO)}${dot}`);
+  if (S.pain !== undefined && S.pain !== '') ln.push(`- ${L(F.pain).replace(/\s*\(0–10\)/, '')}${sep}${S.pain}/10${dot}`);
+  const inf = S.exuT === 'pus' || S.fever || (S.skin.filter(k => ['ery', 'warm', 'ind', 'sw'].includes(k)).length + (S.odor ? 1 : 0)) >= 2;
+  if (S.type) ln.push(`- ${L(inf ? R.infect : R.noinf)}${S.fever ? ' (' + L(F.fever).toLowerCase() + ')' : ''}${dot}`);
+  ln.push('', L(R.proc) + (LANG === 'km' ? '៖' : LANG === 'fr' ? ' :' : ':'));
+  if (S.clean.length) ln.push(`- ${L(F.clean)}${sep}${list(S.clean, F.cleanO)}${dot}`);
+  if (S.act.length) ln.push(`- ${S.act.map(k => L(F.actO[k]) + (k === 'sut' && S.sutN ? ` (${S.sutN})` : '')).join(', ')}${dot}`);
+  if (S.dress.length) ln.push(`- ${L(F.dress)}${sep}${list(S.dress, F.dressO)}${dot}`);
+  if (S.tet) ln.push(`- ${L(F.tet)}${sep}${L(Object.fromEntries(F.tetO)[S.tet])}${dot}`);
+  if (S.rx) ln.push(`- ${S.rx}`);
+  ln.push('', L(R.plan) + (LANG === 'km' ? '៖' : LANG === 'fr' ? ' :' : ':'));
+  if (S.next) ln.push(`- ${L(F.next)}${sep}${dmy(S.next)}${dot}`);
+  if (S.sutDue && (S.type === 'lac' || S.type === 'surg')) ln.push(`- ${L(F.sutDue)}${sep}${dmy(S.sutDue)}${dot}`);
+  ln.push(`- ${L(R.advice)}${dot}`);
+  if (S.notes) ln.push(`- ${S.notes}`);
+  ln.push('', '', `${' '.repeat(40)}${L(R.sig)}`, `${' '.repeat(40)}${c.doc || '........................'}`);
+  const o = $('#out'); o.value = ln.join('\n'); o.style.height = 'auto'; o.style.height = Math.max(260, o.scrollHeight + 4) + 'px';
+}
+function doPrint(cls, html) { $('#printArea').innerHTML = html; document.body.classList.add(cls); setTimeout(() => { print(); document.body.classList.remove(cls); }, 50); }
+function printRec() { doPrint('pr-rec', esc($('#out').value)); }
+
+function renderGuide() {
+  const g = W.GEN, tg = W.TG;
+  $('#guide').innerHTML = `
+  <div class="card"><h2>${esc(L(g.t))}</h2><ol class="steps">${g.s.map(x => `<li>${esc(L(x))}</li>`).join('')}</ol></div>
+  ${Object.keys(W.TYPES).map(k => `<details class="card"><summary><b>${esc(L(W.TYPES[k]))}</b></summary><ul class="list" style="margin-top:8px">${tg[k].map(x => `<li>${esc(L(x))}</li>`).join('')}</ul></details>`).join('')}
+  <div class="card"><h2>${esc(L(W.INF.t))}</h2><ul class="list">${W.INF.s.map(x => `<li>${esc(L(x))}</li>`).join('')}</ul></div>
+  <div class="card"><h2>${esc(L(W.SUT.t))}</h2><table class="t">${W.SUT.rows.map(([a, b]) => `<tr><td>${esc(L(a))}</td><td><b>${b}</b> ${esc(L(W.SUT.day))}</td></tr>`).join('')}</table></div>
+  <div class="card"><h2>${esc(L(W.TET.t))}</h2><table class="t"><tr>${W.TET.h.map(x => `<th>${esc(L(x))}</th>`).join('')}</tr>${W.TET.rows.map(r => `<tr><td>${esc(L(r[0]))}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table>
+  <p class="muted">Td = tetanus-diphtheria toxoid 0.5 mL IM • TIG = tetanus immunoglobulin</p></div>`;
+}
+
+function ptHtml() {
+  const P = W.PT, c = CLINIC();
+  return `<div class="phead"><b>${esc(c.clinic || 'SOPHEAK VISAL CLINIC')}</b>${c.addr ? `<div>${esc(c.addr)}</div>` : ''}</div>
+  <h2 style="text-align:center">${esc(L(P.head))} — ${esc(L(W.TYPES[ptType]))}</h2>
+  ${S.name ? `<p><b>${esc(L(W.R.pat))}:</b> ${esc(S.name)}</p>` : ''}
+  <ul class="list">${P.sp[ptType].concat(P.gen).map(x => `<li>${esc(L(x))}</li>`).join('')}</ul>
+  <h3>⚠️ ${esc(L(P.back))}</h3><ul class="list">${W.INF.s.map(x => `<li>${esc(L(x))}</li>`).join('')}</ul>
+  <p style="margin-top:14px"><b>${esc(L(W.ui.ret))}:</b> ${S.next ? dmy(S.next) : '____ / ____ / ________'}</p>`;
+}
+function renderPt() {
+  $('#pt').innerHTML = `<div class="card noprint"><div class="muted">${esc(L(W.ui.pick))}</div><div class="typeGrid" style="margin-top:6px">${Object.entries(W.TYPES).map(([k, l]) => `<button data-pt="${k}" class="${ptType === k ? 'on' : ''}">${esc(L(l))}</button>`).join('')}</div>
+    <button class="primary" id="bPtP">${esc(L(W.ui.ptPrint))}</button></div><div class="card">${ptHtml()}</div>`;
+  $$('[data-pt]').forEach(b => b.onclick = () => { ptType = b.dataset.pt; renderPt(); });
+  $('#bPtP').onclick = printPt;
+}
+function printPt() { doPrint('pr-pt', ptHtml()); }
+
+function render() {
+  document.title = L(W.ttl); $('#ttl').textContent = L(W.ttl);
+  $('#tabs').innerHTML = Object.keys(W.tabs).map(k => `<button data-t="${k}" class="${tab === k ? 'on' : ''}">${esc(L(W.tabs[k]))}</button>`).join('');
+  $$('#tabs button').forEach(b => b.onclick = () => { tab = b.dataset.t; render(); });
+  ['rec', 'guide', 'pt'].forEach(k => $('#' + k).hidden = k !== tab);
+  if (tab === 'rec') renderRec(); else if (tab === 'guide') renderGuide(); else renderPt();
+}
+$('#ls').append(langSelect(render)); render();
+</script>
+</body>
+</html>

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>គណនាថ្ងៃគ្រប់ខែ — Due date</title>
+<meta name="theme-color" content="#c2255c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/clinic.css">
+<style>
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.res .box{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px}
+.res .box .lab{font-size:12.5px;color:var(--dim)}
+.bar{height:12px;border-radius:99px;background:var(--line);overflow:hidden;position:relative;margin:10px 0 4px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#e66b9b,#c2255c)}
+.bar b{position:absolute;top:0;bottom:0;width:2px;background:var(--card)}
+.ticks{display:flex;justify-content:space-between;font-size:11.5px;color:var(--dim)}
+tr.past td{color:var(--dim)}
+tr.now td{background:var(--accent-soft)}
+</style>
+</head>
+<body>
+<header class="top"><a class="home" href="../clinic/" title="Home">🏠</a><h1 id="ttl"></h1><span id="ls"></span></header>
+<main>
+  <div class="card">
+    <div class="tabs" id="mtabs"></div>
+    <div class="grid" id="inputs"></div>
+  </div>
+  <div class="card" id="result"></div>
+  <div class="card" id="miles"></div>
+  <p class="disclaimer" id="disc"></p>
+</main>
+<script src="../assets/lang.js"></script>
+<script>
+const T = {
+  ttl: { km: 'គណនាថ្ងៃគ្រប់ខែ', en: 'Due date calculator', fr: 'Calcul du terme' },
+  m: { lmp: { km: 'ថ្ងៃមករដូវចុងក្រោយ (DDR)', en: 'Last period (LMP)', fr: 'Dernières règles (DDR)' },
+       us: { km: 'អេកូ (CRL / អាយុគភ៌)', en: 'Ultrasound (CRL / GA)', fr: 'Échographie (LCC / AG)' },
+       ivf: { km: 'ថ្ងៃមានគភ៌ / IVF', en: 'Conception / IVF', fr: 'Conception / FIV' } },
+  lmp: { km: 'ថ្ងៃដំបូងនៃមករដូវចុងក្រោយ', en: 'First day of last period', fr: 'Premier jour des dernières règles' },
+  cyc: { km: 'រយៈវដ្ត (ថ្ងៃ)', en: 'Cycle length (days)', fr: 'Durée du cycle (jours)' },
+  usd: { km: 'ថ្ងៃធ្វើអេកូ', en: 'Scan date', fr: 'Date de l’échographie' },
+  crl: { km: 'CRL (mm)', en: 'CRL (mm)', fr: 'LCC (mm)' },
+  orga: { km: 'ឬ អាយុគភ៌នៅថ្ងៃអេកូ (សប្តាហ៍ + ថ្ងៃ)', en: 'or GA at scan (weeks + days)', fr: 'ou AG à l’écho (SA + jours)' },
+  wk: { km: 'សប្តាហ៍', en: 'weeks', fr: 'SA' }, dy: { km: 'ថ្ងៃ', en: 'days', fr: 'jours' },
+  lmpCmp: { km: 'DDR (បើមាន សម្រាប់ប្រៀបធៀប)', en: 'LMP (optional, to compare)', fr: 'DDR (facultatif, pour comparer)' },
+  cd: { km: 'ថ្ងៃមានគភ៌ / ថ្ងៃផ្ទេរអំប្រ៊ីយ៉ុង', en: 'Conception / transfer date', fr: 'Date de conception / transfert' },
+  emb: { km: 'ប្រភេទ', en: 'Type', fr: 'Type' },
+  embO: [['0', { km: 'ថ្ងៃមានគភ៌ (ovulation)', en: 'Conception (ovulation)', fr: 'Conception (ovulation)' }], ['3', { km: 'ផ្ទេរអំប្រ៊ីយ៉ុង ថ្ងៃទី៣', en: 'Day-3 embryo transfer', fr: 'Transfert J3' }], ['5', { km: 'ផ្ទេរ blastocyst ថ្ងៃទី៥', en: 'Day-5 blastocyst transfer', fr: 'Transfert blastocyste J5' }]],
+  ref: { km: 'គិតនៅថ្ងៃ', en: 'Calculate for date', fr: 'Calculer à la date du' },
+  edd: { km: 'ថ្ងៃគ្រប់ខែ (EDD)', en: 'Due date (EDD)', fr: 'Terme prévu (DPA)' },
+  ga: { km: 'អាយុគភ៌', en: 'Gestational age', fr: 'Âge gestationnel' },
+  left: { km: 'នៅសល់', en: 'Remaining', fr: 'Restant' },
+  tri: { km: 'ត្រីមាស', en: 'Trimester', fr: 'Trimestre' },
+  triN: [{ km: 'ទី១', en: '1st', fr: '1er' }, { km: 'ទី២', en: '2nd', fr: '2e' }, { km: 'ទី៣', en: '3rd', fr: '3e' }],
+  conc: { km: 'ថ្ងៃមានគភ៌ប្រហែល', en: 'Estimated conception', fr: 'Conception estimée' },
+  lmpE: { km: 'DDR ប្រហែល', en: 'Equivalent LMP', fr: 'DDR équivalente' },
+  empty: { km: 'បញ្ចូលកាលបរិច្ឆេទ ដើម្បីគណនា។', en: 'Enter a date to calculate.', fr: 'Saisissez une date pour calculer.' },
+  notyet: { km: 'មិនទាន់មានគភ៌នៅថ្ងៃនេះ (កាលបរិច្ឆេទនៅមុន DDR)។', en: 'Before the start of pregnancy on this date.', fr: 'Avant le début de la grossesse à cette date.' },
+  post: { km: 'លើស ៤២ សប្តាហ៍ — ពិនិត្យកាលបរិច្ឆេទឡើងវិញ។', en: 'Beyond 42 weeks — check the dates.', fr: 'Au-delà de 42 SA — vérifiez les dates.' },
+  crlBig: { km: 'CRL លើស 84 mm (≥ 14 សប្តាហ៍)៖ ប្រើ HC/BPD ជំនួស CRL ហើយបញ្ចូលអាយុគភ៌ដែលម៉ាស៊ីនអេកូផ្តល់។', en: 'CRL above 84 mm (≥ 14 weeks): date by HC/BPD instead and enter the GA from the machine.', fr: 'LCC > 84 mm (≥ 14 SA) : dater par PC/BIP et saisir l’AG donné par l’appareil.' },
+  cmpT: { km: 'ប្រៀបធៀប DDR និងអេកូ', en: 'LMP vs ultrasound', fr: 'DDR vs échographie' },
+  diff: { km: 'ខុសគ្នា', en: 'Difference', fr: 'Écart' },
+  keepLmp: { km: 'រក្សា EDD តាម DDR (ខុសគ្នាតិចជាងកម្រិត {t} ថ្ងៃ)។', en: 'Keep the LMP due date (difference below the {t}-day threshold).', fr: 'Garder le terme selon la DDR (écart < {t} jours).' },
+  useUs: { km: 'ប្រើ EDD តាមអេកូ (ខុសគ្នាលើសកម្រិត {t} ថ្ងៃ)។', en: 'Use the ultrasound due date (difference above the {t}-day threshold).', fr: 'Retenir le terme échographique (écart > {t} jours).' },
+  rule: { km: 'តាមច្បាប់ ACOG 2017 ការកំណត់ថ្ងៃគ្រប់ខែឡើងវិញ។', en: 'ACOG 2017 redating thresholds.', fr: 'Seuils de redatation ACOG 2017.' },
+  milesT: { km: 'កាលវិភាគពិនិត្យសំខាន់ៗ', en: 'Key appointments', fr: 'Rendez-vous clés' },
+  colW: { km: 'អាយុគភ៌', en: 'GA', fr: 'AG' }, colD: { km: 'កាលបរិច្ឆេទ', en: 'Date', fr: 'Date' }, colE: { km: 'ការពិនិត្យ', en: 'What', fr: 'Quoi' },
+  copy: { km: '📋 ចម្លងលទ្ធផល', en: '📋 Copy result', fr: '📋 Copier' }, copied: { km: 'បានចម្លង ✓', en: 'Copied ✓', fr: 'Copié ✓' },
+  print: { km: '🖨️ បោះពុម្ព', en: '🖨️ Print', fr: '🖨️ Imprimer' },
+  disc: { km: 'EDD = DDR + 280 ថ្ងៃ (កែតាមរយៈវដ្ត)។ CRL តាមរូបមន្ត Robinson។ សូមផ្ទៀងផ្ទាត់ជាមួយការវិនិច្ឆ័យគ្លីនិក។', en: 'EDD = LMP + 280 days (adjusted for cycle length). CRL by the Robinson formula. Confirm clinically.', fr: 'DPA = DDR + 280 jours (ajusté au cycle). LCC selon Robinson. À confirmer cliniquement.' },
+  MILES: [
+    [6 * 7, 9 * 7 + 6, { km: 'អេកូបញ្ជាក់គភ៌ក្នុងស្បូន បេះដូងកូន និងកំណត់អាយុ', en: 'Dating scan: intrauterine pregnancy, heartbeat, CRL', fr: 'Écho de datation : GIU, activité cardiaque, LCC' }],
+    [11 * 7, 13 * 7 + 6, { km: 'អេកូ NT + ពិនិត្យរកហានិភ័យ Trisomy', en: 'NT scan + first-trimester screening', fr: 'Écho T1 : clarté nucale + dépistage' }],
+    [18 * 7, 22 * 7 + 6, { km: 'អេកូពិនិត្យសរីរាង្គកូន (morphology)', en: 'Anomaly (morphology) scan', fr: 'Écho morphologique T2' }],
+    [24 * 7, 28 * 7, { km: 'តេស្តជាតិស្ករ OGTT 75 g', en: '75 g OGTT (gestational diabetes)', fr: 'HGPO 75 g (diabète gestationnel)' }],
+    [28 * 7, 28 * 7, { km: 'ចូលត្រីមាសទី៣ • Anti-D បើ Rh អវិជ្ជមាន', en: 'Third trimester • anti-D if Rh-negative', fr: 'T3 • anti-D si Rh négatif' }],
+    [32 * 7, 36 * 7, { km: 'អេកូលូតលាស់ ទីតាំងកូន និងសុក', en: 'Growth, presentation and placenta scan', fr: 'Écho de croissance, présentation, placenta' }],
+    [37 * 7, 37 * 7, { km: 'គ្រប់ខែ (term)', en: 'Term', fr: 'À terme' }],
+    [40 * 7, 40 * 7, { km: 'ថ្ងៃគ្រប់ខែ (EDD)', en: 'Due date', fr: 'Terme prévu' }],
+    [41 * 7, 41 * 7, { km: 'ហួសខែ — វាយតម្លៃ និងពិចារណាបង្កើតការឈឺពោះ', en: 'Late term — assess, consider induction', fr: 'Terme dépassé — évaluer, discuter déclenchement' }],
+    [42 * 7, 42 * 7, { km: 'ហួសខែ (post-term)', en: 'Post-term', fr: 'Post-terme' }]
+  ]
+};
+const DAY = 864e5;
+const parse = v => { if (!v) return null; const [y, m, d] = v.split('-').map(Number); return new Date(y, m - 1, d); };
+const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const add = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const diffD = (a, b) => Math.round((a - b) / DAY);
+const wd = n => `${Math.floor(n / 7)}${LANG === 'fr' ? ' SA ' : LANG === 'km' ? ' សប្តាហ៍ ' : 'w '}${n % 7}${LANG === 'en' ? 'd' : LANG === 'km' ? ' ថ្ងៃ' : ' j'}`;
+const crlDays = c => 8.052 * Math.sqrt(c) + 23.73; // Robinson & Fleming 1975
+let mode = 'lmp';
+const st = { ref: iso(new Date()), cyc: 28, emb: '0' };
+
+function inputs() {
+  const f = (k, lab, type = 'date', extra = '') => `<label class="f"><span>${esc(L(lab))}</span><input data-k="${k}" type="${type}" value="${esc(st[k] ?? '')}" ${extra}></label>`;
+  let h = '';
+  if (mode === 'lmp') h = f('lmp', T.lmp) + f('cyc', T.cyc, 'number', 'min="20" max="45" inputmode="numeric"');
+  if (mode === 'us') h = f('usd', T.usd) + f('crl', T.crl, 'number', 'step="0.1" min="1" inputmode="decimal" placeholder="mm"') +
+    `<label class="f"><span>${esc(L(T.orga))}</span><span class="row"><input data-k="gw" type="number" min="4" max="42" inputmode="numeric" placeholder="${esc(L(T.wk))}" value="${esc(st.gw ?? '')}" style="width:48%"><input data-k="gdd" type="number" min="0" max="6" inputmode="numeric" placeholder="${esc(L(T.dy))}" value="${esc(st.gdd ?? '')}" style="width:48%"></span></label>` +
+    f('lmp', T.lmpCmp);
+  if (mode === 'ivf') h = f('cd', T.cd) + `<label class="f"><span>${esc(L(T.emb))}</span><select data-k="emb">${T.embO.map(([v, l]) => `<option value="${v}" ${st.emb === v ? 'selected' : ''}>${esc(L(l))}</option>`).join('')}</select></label>`;
+  h += f('ref', T.ref);
+  $('#inputs').innerHTML = h;
+  $$('#inputs [data-k]').forEach(el => el.oninput = () => { st[el.dataset.k] = el.value; if (el.dataset.k === 'crl' && el.value) { st.gw = st.gdd = ''; $$('[data-k=gw],[data-k=gdd]').forEach(x => x.value = ''); } if ((el.dataset.k === 'gw' || el.dataset.k === 'gdd') && el.value) { st.crl = ''; const c = $('[data-k=crl]'); if (c) c.value = ''; } calc(); });
+}
+
+// returns {lmp: Date (equivalent LMP), src}
+function getLmp() {
+  if (mode === 'lmp') { const d = parse(st.lmp); if (!d) return null; const adj = (+st.cyc || 28) - 28; return add(d, adj); }
+  if (mode === 'us') { const d = parse(st.usd); if (!d) return null; let ga = null;
+    if (+st.crl > 0) ga = Math.round(crlDays(+st.crl)); else if (st.gw !== '' && st.gw != null && !isNaN(+st.gw)) ga = (+st.gw) * 7 + (+st.gdd || 0);
+    return ga == null ? null : add(d, -ga); }
+  if (mode === 'ivf') { const d = parse(st.cd); if (!d) return null; return add(d, -(14 + (+st.emb || 0))); }
+}
+let lastText = '';
+function calc() {
+  const lmp = getLmp(), ref = parse(st.ref) || new Date();
+  if (!lmp) { $('#result').innerHTML = `<p class="muted">${esc(L(T.empty))}</p>`; $('#miles').innerHTML = ''; lastText = ''; return; }
+  const edd = add(lmp, 280), ga = diffD(ref, lmp), left = diffD(edd, ref);
+  let warn = '';
+  if (mode === 'us' && +st.crl > 84) warn += `<p class="note">${esc(L(T.crlBig))}</p>`;
+  if (ga < 0) warn += `<p class="note">${esc(L(T.notyet))}</p>`;
+  if (ga > 294) warn += `<p class="alert">${esc(L(T.post))}</p>`;
+  const tri = ga < 14 * 7 ? 0 : ga < 28 * 7 ? 1 : 2;
+  const pct = Math.max(0, Math.min(100, ga / 280 * 100));
+  let cmp = '';
+  if (mode === 'us' && parse(st.lmp)) {
+    const lmpR = parse(st.lmp), eddL = add(lmpR, 280), d = Math.abs(diffD(edd, eddL));
+    const usGa = diffD(parse(st.usd), lmp); // GA at scan by US
+    const thr = usGa <= 62 ? 5 : usGa <= 97 ? 7 : usGa <= 111 ? 7 : usGa <= 153 ? 10 : usGa <= 195 ? 14 : 21;
+    const useUs = d > thr;
+    cmp = `<h3>${esc(L(T.cmpT))}</h3><table class="t"><tr><td>${esc(L(T.m.lmp))}</td><td><b>${fmtDate(eddL)}</b></td></tr><tr><td>${esc(L(T.m.us))}</td><td><b>${fmtDate(edd)}</b></td></tr><tr><td>${esc(L(T.diff))}</td><td><b>${d}</b> ${esc(L(T.dy))}</td></tr></table>
+      <p class="${useUs ? 'note' : 'okbox'}" style="margin-top:8px">${esc(L(useUs ? T.useUs : T.keepLmp).replace('{t}', thr))}<br><span style="font-size:12px">${esc(L(T.rule))}</span></p>`;
+  }
+  $('#result').innerHTML = warn + `<div class="res">
+    <div class="box"><div class="lab">${esc(L(T.edd))}</div><div class="big">${fmtDate(edd)}</div></div>
+    <div class="box"><div class="lab">${esc(L(T.ga))} (${fmtDate(ref)})</div><div class="big">${ga >= 0 ? wd(ga) : '—'}</div></div>
+    <div class="box"><div class="lab">${esc(L(T.left))}</div><div class="big">${left >= 0 ? wd(left) : '—'}</div><div class="muted">${esc(L(T.tri))} ${esc(L(T.triN[tri]))}</div></div>
+  </div>
+  <div class="bar"><i style="width:${pct}%"></i><b style="left:35%"></b><b style="left:70%"></b></div>
+  <div class="ticks"><span>0</span><span>14</span><span>28</span><span>40 ${esc(L(T.wk))}</span></div>
+  <table class="t" style="margin-top:10px"><tr><td>${esc(L(T.lmpE))}</td><td>${fmtDate(lmp)}</td></tr><tr><td>${esc(L(T.conc))}</td><td>${fmtDate(add(lmp, 14))}</td></tr></table>
+  ${cmp}
+  <div class="row noprint" style="margin-top:12px"><button class="primary" id="bCopy">${esc(L(T.copy))}</button><button id="bPrint">${esc(L(T.print))}</button></div>`;
+  lastText = `${L(T.edd)}: ${fmtDate(edd)}\n${L(T.ga)} (${fmtDate(ref)}): ${ga >= 0 ? wd(ga) : '—'}\n${L(T.lmpE)}: ${fmtDate(lmp)}`;
+  $('#bCopy').onclick = () => { navigator.clipboard?.writeText(lastText); $('#bCopy').textContent = L(T.copied); setTimeout(() => $('#bCopy') && ($('#bCopy').textContent = L(T.copy)), 1500); };
+  $('#bPrint').onclick = () => print();
+  $('#miles').innerHTML = `<h2>${esc(L(T.milesT))}</h2><table class="t"><tr><th>${esc(L(T.colW))}</th><th>${esc(L(T.colD))}</th><th>${esc(L(T.colE))}</th></tr>` +
+    T.MILES.map(([a, b, e]) => { const cls = ga > b ? 'past' : ga >= a ? 'now' : '';
+      const w = a === b ? `${a / 7}` : `${Math.floor(a / 7)}–${Math.floor(b / 7)}${b % 7 ? '+' + (b % 7) : ''}`;
+      return `<tr class="${cls}"><td>${w}</td><td>${fmtDate(add(lmp, a))}${a !== b ? ' – ' + fmtDate(add(lmp, b)) : ''}</td><td>${esc(L(e))}</td></tr>`; }).join('') + '</table>';
+}
+function render() {
+  document.title = L(T.ttl); $('#ttl').textContent = L(T.ttl); $('#disc').textContent = L(T.disc);
+  $('#mtabs').innerHTML = Object.keys(T.m).map(k => `<button data-m="${k}" class="${k === mode ? 'on' : ''}">${esc(L(T.m[k]))}</button>`).join('');
+  $$('#mtabs button').forEach(b => b.onclick = () => { mode = b.dataset.m; render(); });
+  inputs(); calc();
+}
+$('#ls').append(langSelect(render)); render();
+</script>
+</body>
+</html>
