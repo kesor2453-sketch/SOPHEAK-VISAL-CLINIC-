@@ -13,8 +13,9 @@ const IL = (() => {
   const enh = (x, y, w) => `<path d="M${x - w / 2} ${y} L${x + w / 2} ${y} L${x + w / 2} 240 L${x - w / 2} 240Z" fill="url(#ilEnh)"/>`;
   const pulse = (a = 'opacity', vals = '1;.25;1', dur = '1.6s') => `<animate attributeName="${a}" values="${vals}" dur="${dur}" repeatCount="indefinite"/>`;
   const ring = (cx, cy, rx, ry = rx) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="none" stroke="#ffd24a" stroke-width="1.6" stroke-dasharray="4 3">${pulse('stroke-opacity')}</ellipse>`;
-  const lab = (x, y, t, tx, ty) => { let an = tx < x ? 'end' : 'start'; const w = t.length * 5.3; if (an === 'start' && tx + w > 296) tx = Math.max(4, 296 - w); if (an === 'end' && tx - w < 4) tx = Math.min(296, 4 + w); return `<line x1="${x}" y1="${y}" x2="${tx}" y2="${ty}" stroke="#ffd24a" stroke-width=".8"/><text x="${tx}" y="${ty + (ty > y ? 9 : -2)}" text-anchor="${an}" class="ilt">${t}</text>`; };
-  const tag = (x, y, t) => `<text x="${x}" y="${y}" class="ilt">${t}</text>`;
+  const TL = t => { const L = typeof LANG !== 'undefined' ? LANG : 'km'; const d = typeof SVG_LAB !== 'undefined' && SVG_LAB[t]; return d && L !== 'en' ? d[L === 'km' ? 0 : 1] : t; };
+  const lab = (x, y, t, tx, ty) => { t = TL(t); let an = tx < x ? 'end' : 'start'; const w = t.length * 5.3; if (an === 'start' && tx + w > 296) tx = Math.max(4, 296 - w); if (an === 'end' && tx - w < 4) tx = Math.min(296, 4 + w); return `<line x1="${x}" y1="${y}" x2="${tx}" y2="${ty}" stroke="#ffd24a" stroke-width=".8"/><text x="${tx}" y="${ty + (ty > y ? 9 : -2)}" text-anchor="${an}" class="ilt">${t}</text>`; };
+  const tag = (x, y, t) => `<text x="${x}" y="${y}" class="ilt">${TL(t)}</text>`;
   const beat = (cx, cy, r) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#ff5a5a">${pulse('opacity', '1;.15;1', '.43s')}</circle>`;
   const flow = (cx, cy, rx, ry, col, d = '0s') => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${col}" opacity=".85"><animate attributeName="opacity" values=".9;.3;.9" dur="1s" begin="${d}" repeatCount="indefinite"/></ellipse>`;
   const RED = '#e8423b', BLUE = '#3b7be8';
@@ -384,7 +385,7 @@ const IL = (() => {
     const sg = a && signsFor(a);
     if (sg) h += `<div class="ilsigns"><b>${T('signs')}</b><ul>${sg.map(x => `<li>${x}</li>`).join('')}</ul></div>`;
     const rows = (keys || []).filter(k => NV[k]);
-    if (rows.length) h += `<div class="ilsigns"><b>${T('sizes')}</b><table class="n">${rows.map(k => `<tr><td>${lang() === 'fr' && typeof NV_FR !== 'undefined' && NV_FR[k] ? NV_FR[k] : NV[k][0]}</td><td><b>${NV[k][1]}</b></td></tr>`).join('')}</table></div>`;
+    if (rows.length) h += `<div class="ilsigns"><b>${T('sizes')}</b><table class="n">${rows.map(k => `<tr><td>${lang() === 'fr' && typeof NV_FR !== 'undefined' && NV_FR[k] ? NV_FR[k] : lang() === 'km' && typeof NV_KM !== 'undefined' && NV_KM[k] ? NV_KM[k] : NV[k][0]}</td><td><b>${NV[k][1]}</b></td></tr>`).join('')}</table></div>`;
     return h + '</details>';
   }
   function setMode(md) { MODE = md; try { localStorage.setItem('sono_ilmode', md); } catch (e) { } const el = document.querySelector('.ilcard'); if (el && typeof cur !== 'undefined' && cur) { el.outerHTML = panel(cur.id); } }

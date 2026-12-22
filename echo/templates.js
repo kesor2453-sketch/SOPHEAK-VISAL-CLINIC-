@@ -675,7 +675,7 @@ TEMPLATES.push(
   { id: "pp-cs-hematoma", cat: "ob", km: "ក្រោយវះកាត់យកកូន — ឈាមកក/ខ្ទុះ (មិនធម្មតា)", title: "POST-CESAREAN PELVIC ULTRASOUND", sex: "F", ind: "Post-cesarean day [__]: [fever / pain / wound swelling / drop in hemoglobin].", tech: TECH_ABD + " High-frequency linear transducer for the abdominal wall.",
     f: ["Uterus: [__] x [__] x [__] mm. Endometrial cavity: [Thin stripe / Fluid __ mm / Echogenic material __ mm].",
         "[Bladder flap (between the lower uterine segment and the bladder): heterogeneous collection __ x __ x __ mm, consistent with hematoma.]",
-        "[Abdominal wall: subcutaneous / subfascial (rectus sheath) collection at the incision, __ x __ x __ mm, (estimated volume __ mL), [with internal echoes and peripheral hypervascularity].]",
+        "[Abdominal wall: collection at the incision (subcutaneous or subfascial/rectus sheath), __ x __ x __ mm, estimated volume __ mL, with internal echoes and peripheral hypervascularity.]",
         "Pouch of Douglas / paracolic gutters: [No free fluid / Free fluid with echoes (hemoperitoneum)].",
         "Adnexa: Normal."],
     c: ["Post-cesarean [bladder-flap hematoma / subfascial hematoma / wound abscess] ([__] mL)[, with hemoperitoneum]. Clinical correlation; consider drainage if infected or enlarging."] },

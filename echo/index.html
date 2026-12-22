@@ -80,7 +80,7 @@ svg.us{width:100%;height:auto;display:block;border-radius:12px;background:#000}
 .ilt{fill:#ffd24a;font:600 9.5px "Kantumruy Pro",sans-serif;paint-order:stroke;stroke:#000;stroke-width:2.5px}
 .ilsigns{margin-top:10px;font-size:14px}.ilsigns ul{margin:4px 0 0;padding-left:20px}
 #dlgOut{max-width:900px;width:98vw;max-height:96vh;padding:12px;background:#e9ecef;color:#000}
-#dlgOut .paper{background:#fff;color:#000;padding:28px 32px;font-family:'Times New Roman',Georgia,serif;font-size:15px;line-height:1.55;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+#dlgOut .paper{background:#fff;color:#000;padding:28px 32px;font-family:'Times New Roman',Georgia,'Kantumruy Pro',serif;font-size:15px;line-height:1.55;box-shadow:0 2px 10px rgba(0,0,0,.15)}
 #dlgOut .ph{text-align:center;border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:12px}#dlgOut .ph b{font-size:20px;font-family:'Kantumruy Pro',sans-serif}
 #dlgOut .pb{white-space:pre-wrap;margin-bottom:12px}#dlgOut .sig{margin-top:36px;text-align:right}
 @media (max-width:600px){#dlgOut .paper{padding:16px;font-size:13.5px}}
@@ -89,7 +89,7 @@ svg.us{width:100%;height:auto;display:block;border-radius:12px;background:#000}
   @page{size:A4;margin:16mm 15mm}
   body{background:#fff;color:#000}
   header,.layout,#toast,dialog{display:none!important}
-  #printArea{display:block;font-family:"Times New Roman",Georgia,serif;font-size:12pt;line-height:1.45;color:#000}
+  #printArea{display:block;font-family:"Times New Roman",Georgia,"Kantumruy Pro",serif;font-size:12pt;line-height:1.45;color:#000}
   #printArea .ph{text-align:center;border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:10px}
   #printArea .ph b{font-size:16pt;display:block;font-family:"Kantumruy Pro",sans-serif}
   #printArea table{width:100%;border-collapse:collapse;margin-bottom:12px;font-size:11pt}
@@ -104,8 +104,8 @@ svg.us{width:100%;height:auto;display:block;border-radius:12px;background:#000}
   <button class="back" onclick="document.body.classList.remove('editing')">‹</button>
   <h1>🩻 <span data-i="title"></span></h1>
   <select id="langSel" onchange="setLang(this.value)" style="font:inherit;font-size:14px;padding:7px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)"><option value="km">ខ្មែរ</option><option value="en">EN</option><option value="fr">FR</option></select>
-  <button onclick="openNormals()" title="តម្លៃធម្មតា">📏</button>
-  <button onclick="openSettings()" title="ការកំណត់">⚙️</button>
+  <button onclick="openNormals()" data-ti="normBtn">📏</button>
+  <button onclick="openSettings()" data-ti="setBtn">⚙️</button>
 </header>
 <div class="layout">
   <aside id="side">
@@ -135,6 +135,8 @@ svg.us{width:100%;height:auto;display:block;border-radius:12px;background:#000}
 
 <script src="templates.js"></script>
 <script src="i18n.js"></script>
+<script src="tpl_fr.js"></script>
+<script src="tpl_km.js"></script>
 <script src="images.js"></script>
 <script src="illus.js"></script>
 <script>
@@ -146,8 +148,19 @@ let LANG = store.get('lang','km');
 const tr = k => (UI[k] && (UI[k][LANG] || UI[k].km)) || k;
 const tname = tp => LANG==='km' ? tp.km : ((NAMES[tp.id]||[])[LANG==='en'?0:1] || tp.km);
 const tcat = (k,n) => LANG==='km' ? n : ((CAT_I18N[k]||{})[LANG] || n);
-function applyLang(){document.documentElement.lang=LANG;document.querySelectorAll('[data-i]').forEach(e=>e.textContent=tr(e.dataset.i));document.querySelectorAll('[data-ph]').forEach(e=>e.placeholder=tr(e.dataset.ph));$('#langSel').value=LANG;document.title=tr('title')}
-function setLang(l){LANG=l;store.set('lang',l);applyLang();renderList();if(cur)renderEditor()}
+function applyLang(){document.documentElement.lang=LANG;document.querySelectorAll('[data-i]').forEach(e=>e.textContent=tr(e.dataset.i));document.querySelectorAll('[data-ph]').forEach(e=>e.placeholder=tr(e.dataset.ph));document.querySelectorAll('[data-ti]').forEach(e=>e.title=tr(e.dataset.ti));$('#langSel').value=LANG;document.title=tr('title')}
+function setLang(l){
+  let snap=null; if(cur&&model) snap=snapshot();
+  LANG=l;store.set('lang',l);applyLang();renderList();
+  if(cur){ manual=false; build(); if(snap) restore(snap); renderEditor(); }
+}
+// keep what the user entered when the report language changes
+function snapshot(){const o={};for(const sec of model){const ins=[],sels=[];sec.lines.forEach(ln=>{if(ln.added)return;ln.parts.forEach(p=>{if(p.t==='i')ins.push(p.touched?{v:p.v}:null);else if(p.t==='c')sels.push(p.v===''?-1:p.o.indexOf(p.v));})});
+  o[sec.k]={ins,sels,off:sec.lines.filter(l=>!l.added).map(l=>!!l.off),added:sec.lines.filter(l=>l.added)};}return o}
+function restore(o){for(const sec of model){const x=o[sec.k];if(!x)continue;let ii=0,si=0;
+  sec.lines.forEach((ln,li)=>{ln.parts.forEach(p=>{if(p.t==='i'){const v=x.ins[ii++];if(v){p.v=v.v;p.touched=true}}else if(p.t==='c'){const k=x.sels[si++];if(k===-1)p.v='';else if(k!=null&&k>=0&&k<p.o.length)p.v=p.o[k]}});
+    if(x.off.length===sec.lines.length&&x.off[li])ln.off=true;});
+  x.added.forEach(a=>sec.lines.push(a));}}
 const pat = {name:'',age:'',sex:'F',date:new Date().toISOString().slice(0,10),pid:'',ref:'',lmp:'',crl:''};
 
 function toast(m){const t=$('#toast');t.textContent=m;t.style.opacity=1;clearTimeout(t._h);t._h=setTimeout(()=>t.style.opacity=0,1800)}
@@ -161,7 +174,7 @@ function renderList(){
     const items = TEMPLATES.filter(t=>t.cat===ck && (!q || (t.km+' '+(NAMES[t.id]||[]).join(' ')+' '+t.title+' '+t.id+' '+(t.c||[]).join(' ')).toLowerCase().includes(q)));
     if(!items.length) continue;
     h += `<div class="cat">${esc(tcat(ck,cn))}</div>`;
-    for(const t of items) h += `<button class="item ${cur&&cur.id===t.id?'on':''}" onclick="pick('${t.id}')">${esc(tname(t))}<small>${esc(t.title)}</small></button>`;
+    for(const t of items) h += `<button class="item ${cur&&cur.id===t.id?'on':''}" onclick="pick('${t.id}')">${esc(tname(t))}<small>${esc(loc(t).title)}</small></button>`;
   }
   $('#list').innerHTML = h || `<div class="empty">${tr('notfound')}</div>`;
 }
@@ -182,25 +195,33 @@ function parse(str){
   return {parts,off:false};
 }
 
+function loc(t){
+  const L=(typeof TPL_I18N!=='undefined')&&TPL_I18N[LANG]; if(!L) return t;
+  const x=L.t[t.id]||{}, r=Object.assign({},t);
+  r.title=x.title||t.title; r.ind=x.ind||t.ind;
+  if(x.tech) r.tech=x.tech; else if(!t.tech||t.tech===TECH_ABD) r.tech=L.TECH_ABD; else if(t.tech===TECH_MSK) r.tech=L.TECH_MSK;
+  if(x.f) r.f=x.f; if(x.c) r.c=x.c; if(x.o) r.o=x.o; r._base=L.base; return r;
+}
 function findingsFor(t){
   if(t.f) return t.f.slice();
   const sex = t.sex || pat.sex; const out=[];
   for(const [k,line,sx] of ABD_BASE){
     if(sx && sx!==sex) continue;
     if(t.o && k in t.o){ const v=t.o[k]; if(v==null) continue; (Array.isArray(v)?v:[v]).forEach(x=>out.push(x)); }
-    else out.push(line);
+    else out.push((t._base&&t._base[k])||line);
   }
   return out;
 }
 
+function rl(){return RPT[LANG]||RPT.en}
 function build(){
-  const t=cur;
+  const t=loc(cur), R=rl();
   model = [
     {k:'title',label:'',lines:[parse(t.title)]},
-    {k:'ind',label:'INDICATION',lines:[parse(t.ind||'[__]')]},
-    {k:'tech',label:'TECHNIQUE',lines:[parse(t.tech||TECH_ABD)]},
-    {k:'f',label:'FINDINGS',lines:findingsFor(t).map(parse),add:true},
-    {k:'c',label:'CONCLUSION',lines:t.c.map(parse),add:true}
+    {k:'ind',label:R.ind,lines:[parse(t.ind||'[__]')]},
+    {k:'tech',label:R.tech,lines:[parse(t.tech||TECH_ABD)]},
+    {k:'f',label:R.f,lines:findingsFor(t).map(parse),add:true},
+    {k:'c',label:R.c,lines:t.c.map(parse),add:true}
   ];
 }
 
@@ -229,7 +250,7 @@ function renderEditor(){
   h+=IL.panel(t.id);
   h+=`<div class="card"><h2>📝 ${esc(tname(t))}</h2><div class="muted" style="margin-bottom:8px">${tr('formHint')}</div>`;
   model.forEach((sec,si)=>{
-    h+=`<div class="sec">${sec.label?`<div class="sec-t">${sec.label}</div>`:'<div class="sec-t">TITLE</div>'}`;
+    h+=`<div class="sec">${sec.label?`<div class="sec-t">${sec.label}</div>`:`<div class="sec-t">${tr('sectTitle')}</div>`}`;
     sec.lines.forEach((ln,li)=>{
       h+=`<div class="line ${ln.off?'off':''}"><div class="txt">`;
       ln.parts.forEach((p,pi)=>{
@@ -260,11 +281,11 @@ function bind(){
   const m=$('#main');
   m.querySelectorAll('[data-p]').forEach(el=>el.addEventListener('input',()=>{
     const k=el.dataset.p; pat[k]=el.value;
-    if(k==='sex' && cur.base==='abd' && !cur.sex){ build(); renderEditor(); return; }
+    if(k==='sex' && cur.base==='abd' && !cur.sex){ const sn=snapshot(); build(); restore(sn); renderEditor(); return; }
     refresh();
   }));
   m.querySelectorAll('[data-id]').forEach(el=>el.addEventListener('input',()=>{
-    const [si,li,pi]=el.dataset.id.split('_').map(Number); const p=model[si].lines[li].parts[pi]; p.v=el.value;
+    const [si,li,pi]=el.dataset.id.split('_').map(Number); const p=model[si].lines[li].parts[pi]; p.v=el.value; p.touched=true;
     if(el.tagName==='INPUT') el.style.width=Math.max(3.2,Math.min(40,(el.value||p.ph||'').length*0.62+1.6))+'em';
     refresh();
   }));
@@ -273,7 +294,7 @@ function bind(){
     el.closest('.line').classList.toggle('off',ln.off); el.textContent=ln.off?'↺':'✕'; refresh();
   }));
   m.querySelectorAll('[data-add]').forEach(el=>el.addEventListener('keydown',e=>{
-    if(e.key==='Enter' && el.value.trim()){ model[+el.dataset.add].lines.push(parse(el.value.trim())); renderEditor(); }
+    if(e.key==='Enter' && el.value.trim()){ {const ln=parse(el.value.trim());ln.added=true;model[+el.dataset.add].lines.push(ln);} renderEditor(); }
   }));
   const out=$('#out'); out.addEventListener('input',()=>{manual=true;syncTag();fitOut()});
 }
@@ -284,7 +305,7 @@ function reportBody(){
   const L=[];
   for(const sec of model){
     const lines=sec.lines.filter(l=>!l.off).map(lineText).filter(Boolean);
-    if(sec.k==='title'){L.push(lines.join(' ').toUpperCase(),'');continue}
+    if(sec.k==='title'){L.push(LANG==='km'?lines.join(' '):lines.join(' ').toUpperCase(),'');continue}
     if(sec.k==='ind'||sec.k==='tech'){L.push(`${sec.label}: ${lines.join(' ')}`);if(sec.k==='tech')L.push('');continue}
     L.push(sec.label+':');
     if(sec.k==='f') lines.forEach(x=>L.push('- '+x));
@@ -294,16 +315,17 @@ function reportBody(){
   return L.join('\n').trim();
 }
 function patHeader(){
-  const sex=pat.sex==='M'?'Male':'Female';
-  return `Patient: ${pat.name||'___'}    Age: ${pat.age||'___'}    Sex: ${sex}\nDate: ${fmtDate(pat.date)}    ID: ${pat.pid||'___'}${pat.ref?`    Referred by: ${pat.ref}`:''}`;
+  const R=rl(), sex=pat.sex==='M'?R.male:R.female, sep=LANG==='km'?'៖ ':': ';
+  return `${R.patient}${sep}${pat.name||'___'}    ${R.age}${sep}${pat.age||'___'}    ${R.sex}${sep}${sex}\n${R.date}${sep}${fmtDate(pat.date)}    ${R.id}${sep}${pat.pid||'___'}${pat.ref?`    ${R.ref}${sep}${pat.ref}`:''}`;
 }
 function fmtDate(d){if(!d)return '___';const [y,m,dd]=d.split('-');return `${dd}/${m}/${y}`}
 
+function boldLabels(h){const R=rl();const labs=[R.ind,R.tech,R.f,R.c].map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));return h.replace(new RegExp('^('+labs.join('|')+'):','gm'),'<b>$1:</b>')}
 function fitOut(){const o=$('#out');if(!o)return;o.style.height='auto';o.style.height=(o.scrollHeight+4)+'px'}
 window.addEventListener('resize',fitOut);
 function fullOut(){let d=$('#dlgOut');if(!d){d=document.createElement('dialog');d.id='dlgOut';document.body.appendChild(d)}
-  const txt=$('#out').value;const [head,...rest]=txt.split('\n\n');const body=esc(rest.join('\n\n')).replace(/^([A-Z][A-Z \/–\-()]+:)/gm,'<b>$1</b>');
-  d.innerHTML=`<div class="bar" style="justify-content:flex-end;gap:8px;position:sticky;top:0;background:#fff;padding-bottom:8px"><button class="primary" onclick="copyOut()">${tr('copy')}</button><button class="primary" onclick="dlgOut.close();printOut()">${tr('print')}</button><button onclick="dlgOut.close()">✕</button></div><div class="paper"><div class="ph"><b>${esc(S.clinic||'')}</b><div>${esc(S.addr||'')}</div></div><div class="pb">${esc(head)}</div><div class="pb">${body}</div><div class="sig">Sonographer / Radiologist<br><br><br>${esc(S.doc||'..............................')}</div></div>`;
+  const txt=$('#out').value;const [head,...rest]=txt.split('\n\n');const body=boldLabels(esc(rest.join('\n\n')));
+  d.innerHTML=`<div class="bar" style="justify-content:flex-end;gap:8px;position:sticky;top:0;background:#fff;padding-bottom:8px"><button class="primary" onclick="copyOut()">${tr('copy')}</button><button class="primary" onclick="dlgOut.close();printOut()">${tr('print')}</button><button onclick="dlgOut.close()">✕</button></div><div class="paper"><div class="ph"><b>${esc(S.clinic||'')}</b><div>${esc(S.addr||'')}</div></div><div class="pb">${esc(head)}</div><div class="pb">${body}</div><div class="sig">${esc(rl().sig)}<br><br><br>${esc(S.doc||'..............................')}</div></div>`;
   d.showModal()}
 function refresh(){
   if(!manual) $('#out').value = patHeader()+'\n\n'+reportBody();
@@ -341,15 +363,15 @@ async function copyOut(){
 function printOut(){
   const txt=$('#out').value;
   const [head,...rest]=txt.split('\n\n');
-  const body=esc(rest.join('\n\n')).replace(/^([A-Z][A-Z \/–\-()]+:)/gm,'<b>$1</b>');
+  const body=boldLabels(esc(rest.join('\n\n')));
   $('#printArea').innerHTML=`<div class="ph"><b>${esc(S.clinic||'')}</b>${esc(S.addr||'')}</div>
     <div class="body" style="margin-bottom:10px">${esc(head)}</div><div class="body">${body}</div>
-    <div class="sig">Sonographer / Radiologist<br><br><br>${esc(S.doc||'..............................')}</div>`;
+    <div class="sig">${esc(rl().sig)}<br><br><br>${esc(S.doc||'..............................')}</div>`;
   setTimeout(()=>window.print(),50);
 }
 
 /* ---------- dialogs ---------- */
-function openNormals(){$('#normTbl').innerHTML='<tr><th>Organ / measure</th><th>Normal</th><th>Note</th></tr>'+NORMALS.map(r=>`<tr><td>${esc(r[0])}</td><td><b>${esc(r[1])}</b></td><td>${esc(r[2])}</td></tr>`).join('');$('#dlgNormals').showModal()}
+function openNormals(){const NI=NORM_I18N[LANG];$('#normTbl').innerHTML=`<tr><th>${tr('colOrgan')}</th><th>${tr('colNormal')}</th><th>${tr('colNote')}</th></tr>`+NORMALS.map((r,i)=>`<tr><td>${esc(NI?NI[i][0]:r[0])}</td><td><b>${esc(r[1])}</b></td><td>${esc(NI?NI[i][1]:r[2])}</td></tr>`).join('');$('#dlgNormals').showModal()}
 function openSettings(){$('#sClinic').value=S.clinic||'';$('#sAddr').value=S.addr||'';$('#sDoc').value=S.doc||'';$('#dlgSet').showModal()}
 function saveSettings(){S={clinic:$('#sClinic').value.trim(),addr:$('#sAddr').value.trim(),doc:$('#sDoc').value.trim()};store.set('settings',S);$('#dlgSet').close();toast(tr('saved'))}
 
