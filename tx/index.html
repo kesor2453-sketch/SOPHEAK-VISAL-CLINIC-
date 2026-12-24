@@ -18,7 +18,9 @@
 .item:hover{background:var(--card)}.item.on{background:var(--accent-soft);color:var(--accent)}
 .sec{border-left:4px solid var(--line);padding:2px 0 2px 12px;margin:14px 0}
 .sec h3{margin:0 0 4px;font-size:14.5px}
-.sec.c{border-color:#868e96}.sec.d{border-color:#1f6feb}.sec.t{border-color:#2b8a3e}.sec.r{border-color:#c62828;background:var(--bad-soft);border-radius:0 10px 10px 0;padding:8px 12px}.sec.p{border-color:#e8590c}
+.sec.c{border-color:#868e96}.sec.d{border-color:#1f6feb}.sec.t{border-color:#2b8a3e}.sec.r{border-color:#c62828;background:var(--bad-soft);border-radius:0 10px 10px 0;padding:8px 12px}.sec.p{border-color:#e8590c}.sec.k{border-color:#7048e8}
+table.stk{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:4px}table.stk td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top}table.stk td.pr{text-align:right;white-space:nowrap;font-weight:600}table.stk td.g{color:var(--dim);font-size:12px;white-space:nowrap}table.stk small{color:var(--dim)}
+.miss{margin-top:8px;font-size:13px;color:var(--warn)}
 .sec.r h3{color:var(--bad)}
 .icd{font-size:12px;color:var(--dim);font-weight:500;margin-left:6px}
 #back{display:none}
@@ -35,6 +37,8 @@
 <script src="../assets/lang.js"></script>
 <script src="d1.js"></script>
 <script src="d2.js"></script>
+<script src="formulary.js"></script>
+<script src="stock.js"></script>
 <script>
 const I = () => ({ km: 0, en: 1, fr: 2 })[LANG];
 const X = a => Array.isArray(a) ? a[I()] : L(a);
@@ -45,6 +49,10 @@ const U = {
   s: { c: { km: '🦠 មូលហេតុ', en: '🦠 Cause', fr: '🦠 Cause' }, d: { km: '🔎 រោគសញ្ញា និងការវិនិច្ឆ័យ', en: '🔎 Symptoms & diagnosis', fr: '🔎 Signes & diagnostic' }, t: { km: '💊 ការព្យាបាល', en: '💊 Treatment', fr: '💊 Traitement' }, r: { km: '🚨 សញ្ញាគ្រោះថ្នាក់ / បញ្ជូនបន្ត', en: '🚨 Red flags / refer', fr: '🚨 Signes d’alerte / adresser' }, p: { km: '🛡️ ការការពារ', en: '🛡️ Prevention', fr: '🛡️ Prévention' } },
   empty: { km: 'ជ្រើសជំងឺពីបញ្ជី។', en: 'Choose a condition from the list.', fr: 'Choisissez une pathologie dans la liste.' },
   none: { km: 'រកមិនឃើញ', en: 'No match', fr: 'Aucun résultat' },
+  stk: { km: '🏥 ថ្នាំមាននៅគ្លីនិក (តម្លៃ EMR)', en: '🏥 In clinic stock (EMR price)', fr: '🏥 Disponible à la clinique (prix EMR)' },
+  stkNone: { km: 'គ្មានថ្នាំសម្រាប់ជំងឺនេះក្នុងបញ្ជីគ្លីនិក។', en: 'No matching item in the clinic list.', fr: 'Aucun produit correspondant dans la liste.' },
+  miss: { km: 'មិនមានក្នុងបញ្ជីគ្លីនិក៖', en: 'Not in the clinic list:', fr: 'Absent de la liste :' },
+  stkNote: { km: 'ពិនិត្យសារធាតុ និងកម្រិតថ្នាំលើប្រអប់មុនចេញវេជ្ជបញ្ជា។ បញ្ជីពី APPOLO EMR ថ្ងៃ', en: 'Check the active ingredient and strength on the pack before prescribing. List from APPOLO EMR,', fr: 'Vérifier la molécule et le dosage sur la boîte avant de prescrire. Liste APPOLO EMR du' },
   back: { km: '← បញ្ជី', en: '← List', fr: '← Liste' }, copy: { km: '📋 ចម្លង', en: '📋 Copy', fr: '📋 Copier' }, copied: { km: 'បានចម្លង ✓', en: 'Copied ✓', fr: 'Copié ✓' }, print: { km: '🖨️ បោះពុម្ព', en: '🖨️ Print', fr: '🖨️ Imprimer' },
   disc: { km: 'កម្រិតថ្នាំសម្រាប់មនុស្សធំ ដែលមានតម្រងនោម និងថ្លើមធម្មតា លុះត្រាតែបានបញ្ជាក់។ សូមផ្ទៀងផ្ទាត់អាឡែហ្ស៊ី ការមានផ្ទៃពោះ អន្តរកម្មថ្នាំ និងគោលការណ៍ក្រសួងសុខាភិបាល មុនចេញវេជ្ជបញ្ជា។ ជាជំនួយ មិនជំនួសការវិនិច្ឆ័យរបស់វេជ្ជបណ្ឌិតទេ។',
     en: 'Doses are for adults with normal kidney and liver function unless stated. Check allergies, pregnancy, interactions and national (MoH) guidelines before prescribing. A decision aid — it does not replace clinical judgement.',
@@ -52,7 +60,7 @@ const U = {
 };
 let cur = (location.hash || '').slice(1) || null;
 const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-function hay(d) { return norm([d.icd, ...d.n, ...['c', 'd', 't'].flatMap(k => d[k].flat())].join(' ')); }
+function hay(d) { return norm([d.icd, ...d.n, ...['c', 'd', 't'].flatMap(k => d[k].flat()), ...stockFor(d.id).items.map(f => f.n)].join(' ')); }
 function renderList() {
   const q = norm($('#q').value.trim());
   const items = TX.filter(d => !q || hay(d).includes(q));
@@ -74,10 +82,19 @@ function renderMain() {
     <div class="row noprint" style="justify-content:space-between"><button id="back">${esc(L(U.back))}</button><span class="row"><button id="bCopy">${esc(L(U.copy))}</button><button id="bPrint">${esc(L(U.print))}</button></span></div>
     <h2 style="font-size:20px;margin-top:8px">${esc(X(d.n))}<span class="icd">ICD-10 ${d.icd}</span></h2>
     ${['c', 'd', 't', 'r', 'p'].map(k => `<div class="sec ${k}"><h3>${esc(L(U.s[k]))}</h3><ul class="list">${d[k].map(x => `<li>${esc(X(x))}</li>`).join('')}</ul></div>`).join('')}
+    ${stockHtml(d)}
     <p class="disclaimer">${esc(L(U.disc))}</p></div>`;
   $('#back').onclick = () => { document.body.classList.remove('det'); };
   $('#bCopy').onclick = () => { navigator.clipboard?.writeText(textOf(d)); $('#bCopy').textContent = L(U.copied); setTimeout(() => $('#bCopy') && ($('#bCopy').textContent = L(U.copy)), 1500); };
   $('#bPrint').onclick = () => print();
+}
+const riel = n => '៛ ' + n.toLocaleString('en-US');
+function stockHtml(d) {
+  const { items, miss } = stockFor(d.id);
+  const rows = items.map(f => `<tr><td>${esc(f.n)}${f.s || f.u ? `<br><small>${esc([f.s, f.u].filter(Boolean).join(' · '))}</small>` : ''}</td><td class="g">${esc(f.g)}</td><td class="pr">${riel(f.p)}</td></tr>`).join('');
+  return `<div class="sec k"><h3>${esc(L(U.stk))}</h3>${items.length ? `<table class="stk">${rows}</table>` : `<p class="muted">${esc(L(U.stkNone))}</p>`}
+    ${miss.length ? `<div class="miss">⚠️ ${esc(L(U.miss))} ${miss.map(m => esc(X(m))).join(', ')}</div>` : ''}
+    <p class="muted" style="margin-top:6px">${esc(L(U.stkNote))} ${FORMULARY_DATE}.</p></div>`;
 }
 function render() {
   document.title = L(U.ttl); $('#ttl').textContent = L(U.ttl); $('#q').placeholder = L(U.q);
