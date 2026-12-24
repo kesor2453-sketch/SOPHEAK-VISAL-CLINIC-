@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="../assets/clinic.css">
 <style>
 .wrap{display:grid;grid-template-columns:300px 1fr;gap:14px;max-width:1180px;margin:0 auto;padding:14px}
-#side{position:sticky;top:70px;align-self:start;max-height:calc(100vh - 84px);overflow:auto}
+#side{position:sticky;top:calc(var(--hdr, 60px) + 10px);align-self:start;max-height:calc(100vh - var(--hdr, 60px) - 24px);overflow:auto}
 .search{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);margin-bottom:8px}
 .cat{font-size:12px;font-weight:700;color:var(--dim);margin:12px 4px 4px;text-transform:uppercase}
 .item{display:block;width:100%;text-align:left;border:0;background:transparent;padding:8px 10px;border-radius:9px;font-weight:500}
@@ -87,5 +87,6 @@ $('#q').oninput = renderList;
 if (cur) document.body.classList.add('det');
 $('#ls').append(langSelect(render)); render();
 </script>
+<script src="../assets/nav.js"></script>
 </body>
 </html>
