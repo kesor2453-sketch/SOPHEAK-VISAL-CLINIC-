@@ -25,7 +25,13 @@ button:active{transform:scale(.98)}
 #side{border-right:1px solid var(--line);overflow:auto;background:var(--card);padding:10px}
 #main{overflow:auto;padding:14px}
 .search{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);margin-bottom:8px}
-.cat{font-size:12px;font-weight:700;color:var(--dim);margin:12px 4px 4px;text-transform:uppercase;letter-spacing:.3px}
+#sideTop{position:sticky;top:-10px;z-index:3;background:var(--card);margin:-10px -10px 0;padding:10px 10px 6px;border-bottom:1px solid var(--line)}
+.catbar{display:flex;flex-wrap:wrap;gap:5px}
+.catbar button{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:999px;font-size:12.5px;font-weight:600;background:var(--bg)}
+.catbar button b{font-weight:500;color:var(--dim);font-size:11px}
+.catbar button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.catbar button.on b{color:#e8f0fe}
+.cat{scroll-margin-top:120px;font-size:12px;font-weight:700;color:var(--dim);margin:12px 4px 4px;text-transform:uppercase;letter-spacing:.3px}
 .item{display:block;width:100%;text-align:left;border:0;background:transparent;padding:8px 10px;border-radius:9px;font-weight:500}
 .item small{display:block;color:var(--dim);font-size:11.5px;font-weight:400;line-height:1.3}
 .item:hover{background:var(--bg)}
@@ -110,7 +116,8 @@ svg.us{width:100%;height:auto;display:block;border-radius:12px;background:#000}
 </header>
 <div class="layout">
   <aside id="side">
-    <input class="search" id="q" data-ph="search" oninput="renderList()">
+    <div id="sideTop"><input class="search" id="q" data-ph="search" oninput="renderList()">
+    <div id="catBar" class="catbar"></div></div>
     <div id="list"></div>
   </aside>
   <main id="main"><div class="empty" data-i="pick"></div></main>
@@ -168,11 +175,24 @@ function toast(m){const t=$('#toast');t.textContent=m;t.style.opacity=1;clearTim
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 
 /* ---------- list ---------- */
+const CAT_SHORT = {
+  all:['📋','ទាំងអស់','All','Tous'], normal:['✅','ធម្មតា','Normal','Normal'], ob:['🤰','សម្ភព','Obstetric','Obstétrique'], liver:['🟤','ថ្លើម','Liver','Foie'],
+  uro:['🫘','តម្រងនោម','Urinary','Urinaire'], gyn:['♀️','រោគស្ត្រី','Gynae','Gynéco'], gi:['🌀','ពោះ','Abdomen/GI','Abdomen'], breast:['🎀','សុដន់-ទីរ៉ូអ៊ីត','Breast/Thyroid','Sein/Thyroïde'],
+  vasc:['🩸','Doppler','Doppler','Doppler'], scrotum:['♂️','ពងស្វាស','Scrotum','Scrotum'], neck:['🔘','ក','Neck','Cou'], chest:['🫁','ទ្រូង-FAST','Chest/FAST','Thorax/FAST'],
+  peds:['👶','កុមារ','Pediatric','Pédiatrie'], msk:['💪','សាច់ដុំ','MSK','MSK'], misc:['➕','ផ្សេងៗ','Misc','Divers']
+};
+let catF = (()=>{ try{ return localStorage.getItem('sono_catf')||'all'; }catch(e){ return 'all'; } })();
+function setCat(k){ catF = (catF===k && k!=='all') ? 'all' : k; try{localStorage.setItem('sono_catf',catF);}catch(e){} renderList(); $('#side').scrollTop=0; }
 function renderList(){
   const q = $('#q').value.trim().toLowerCase();
+  const li = ({km:1,en:2,fr:3})[LANG]||1;
+  const match = t => !q || (t.km+' '+(NAMES[t.id]||[]).join(' ')+' '+t.title+' '+t.id+' '+(t.c||[]).join(' ')).toLowerCase().includes(q);
+  const cnt = k => TEMPLATES.filter(t=>(k==='all'||t.cat===k)&&match(t)).length;
+  $('#catBar').innerHTML = ['all',...CATS.map(c=>c[0])].map(k=>{ const c=CAT_SHORT[k]||['•',k,k,k]; const n=cnt(k); return n||k===catF?`<button class="${catF===k?'on':''}" onclick="setCat('${k}')">${c[0]} ${esc(c[li])} <b>${n}</b></button>`:''; }).join('');
   let h='';
   for(const [ck,cn] of CATS){
-    const items = TEMPLATES.filter(t=>t.cat===ck && (!q || (t.km+' '+(NAMES[t.id]||[]).join(' ')+' '+t.title+' '+t.id+' '+(t.c||[]).join(' ')).toLowerCase().includes(q)));
+    if(catF!=='all' && ck!==catF) continue;
+    const items = TEMPLATES.filter(t=>t.cat===ck && match(t));
     if(!items.length) continue;
     h += `<div class="cat">${esc(tcat(ck,cn))}</div>`;
     for(const t of items) h += `<button class="item ${cur&&cur.id===t.id?'on':''}" onclick="pick('${t.id}')">${esc(tname(t))}<small>${esc(loc(t).title)}</small></button>`;
