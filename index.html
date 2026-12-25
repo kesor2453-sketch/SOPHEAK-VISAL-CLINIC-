@@ -296,7 +296,7 @@ function printMonthView(img){img=img===undefined?PIMG:img;PIMG=false;PFON=true;
       const h2=W.offsetHeight,s2=Math.min(2,dim.landscape[0]/w2,dim.landscape[1]/h2);if(s2>bs*1.05)bs=s2;else{W.style.columnCount='';W.style.columnGap='';W.style.columnFill='';W.style.width='max-content'}}
     /* បំពេញក្រដាស A4 ផ្ដេកឲពេញ — ពង្រីកទទឹងឲស្មើក្រដាស ហើយបន្ថែមកម្ពស់ជួរ (អក្សរមិនប្តូរទំហំ) */
     if(mview==='grid'&&best==='landscape'){bs=Math.min(bs,3)*.97*PSM;W.style.width=Math.floor(dim.landscape[0]/bs)+'px';
-      const pd=document.createElement('style');pd.id='padx';document.head.appendChild(pd);let lo=0,hi=60;
+      const pd=document.createElement('style');pd.id='padx';document.head.appendChild(pd);let lo=0,hi=img?0:60;
       for(let k=0;k<9;k++){const mid=(lo+hi)/2;pd.textContent='body.fitp #mWrap td{padding-top:'+mid+'px!important;padding-bottom:'+mid+'px!important}';if(W.offsetHeight*bs<=dim.landscape[1]*.985)lo=mid;else hi=mid}
       pd.textContent='body.fitp #mWrap td{padding-top:'+lo+'px!important;padding-bottom:'+lo+'px!important}'}}
   else for(const o in dim){const sc=Math.min(2,dim[o][0]/w,dim[o][1]/h);if(sc>bs){bs=sc;best=o}}}
