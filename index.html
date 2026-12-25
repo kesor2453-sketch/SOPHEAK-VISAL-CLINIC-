@@ -286,9 +286,9 @@ function printMonthView(img){img=img===undefined?PIMG:img;PIMG=false;PFON=true;
     const mx=Math.max(...SC.map(x=>x.sc)),cd=SC.filter(x=>x.sc>=mx*.9),pk=(cd.filter(x=>x.wb).sort((a,b)=>b.sc-a.sc)[0])||cd.sort((a,b)=>b.sc-a.sc)[0];bs=pk.sc;bk=pk.R;
     W.innerHTML=mk(bk);fit(bg);bs=Math.min(bs,3)*.97*PSM;
     /* បំពេញក្រដាស A4 ផ្ដេកពេញកម្ពស់ — បើទទឹងជាកត្តាកំណត់ ដាក់ចន្លោះឈរក្នុងប្រអប់ឈ្មោះបន្ថែម (ទទឹងមិនប្តូរ) */
-    {const pd=document.createElement('style');pd.id='padx';document.head.appendChild(pd);let lo=0,hi=40;
-     for(let k=0;k<9;k++){const mid=(lo+hi)/2;pd.textContent='body.fitp #mWrap .pp{padding-top:'+mid+'px!important;padding-bottom:'+mid+'px!important}';if(W.offsetHeight*bs<=dim.landscape[1]*.985)lo=mid;else hi=mid}
-     pd.textContent='body.fitp #mWrap .pp{padding-top:'+lo+'px!important;padding-bottom:'+lo+'px!important}'}}
+    {const pd=document.createElement('style');pd.id='padx';document.head.appendChild(pd);let lo=0,hi=60;
+     for(let k=0;k<9;k++){const mid=(lo+hi)/2;pd.textContent='body.fitp #mWrap td{padding-top:'+mid+'px!important;padding-bottom:'+mid+'px!important}';if(W.offsetHeight*bs<=dim.landscape[1]*.985)lo=mid;else hi=mid}
+     pd.textContent='body.fitp #mWrap td{padding-top:'+lo+'px!important;padding-bottom:'+lo+'px!important}'}}
   else{W.style.width='max-content';const w=W.offsetWidth,h=W.offsetHeight;
   if(ORI!=='auto'||mview!=='staff'){best=ORI==='auto'?'landscape':ORI;bs=Math.min(2,dim[best][0]/w,dim[best][1]/h);
     /* ផ្ទាំងកាឡោន៖ ដាក់ផ្នែកជា ២ ជួរឈរ បើធ្វើឲ្យអក្សរធំជាង និងពេញក្រដាសជាង */
@@ -297,11 +297,11 @@ function printMonthView(img){img=img===undefined?PIMG:img;PIMG=false;PFON=true;
     /* បំពេញក្រដាស A4 ផ្ដេកឲពេញ — ពង្រីកទទឹងឲស្មើក្រដាស ហើយបន្ថែមកម្ពស់ជួរ (អក្សរមិនប្តូរទំហំ) */
     if(mview==='grid'&&best==='landscape'){bs=Math.min(bs,3)*.97*PSM;W.style.width=Math.floor(dim.landscape[0]/bs)+'px';
       const pd=document.createElement('style');pd.id='padx';document.head.appendChild(pd);let lo=0,hi=60;
-      for(let k=0;k<9;k++){const mid=(lo+hi)/2;pd.textContent='body.fitp #mWrap .gc{padding-top:'+mid+'px!important;padding-bottom:'+mid+'px!important}';if(W.offsetHeight*bs<=dim.landscape[1]*.985)lo=mid;else hi=mid}
-      pd.textContent='body.fitp #mWrap .gc{padding-top:'+lo+'px!important;padding-bottom:'+lo+'px!important}'}}
+      for(let k=0;k<9;k++){const mid=(lo+hi)/2;pd.textContent='body.fitp #mWrap td{padding-top:'+mid+'px!important;padding-bottom:'+mid+'px!important}';if(W.offsetHeight*bs<=dim.landscape[1]*.985)lo=mid;else hi=mid}
+      pd.textContent='body.fitp #mWrap td{padding-top:'+lo+'px!important;padding-bottom:'+lo+'px!important}'}}
   else for(const o in dim){const sc=Math.min(2,dim[o][0]/w,dim[o][1]/h);if(sc>bs){bs=sc;best=o}}}
   if(img){W.style.zoom='';W.classList.add('imgcap');capImg(W,'កាលវិភាគ').then(()=>{{const pd=document.getElementById('padx');pd&&pd.remove()}W.classList.remove('imgcap');document.body.classList.remove('fitp');W.classList.remove('rowp','meas');W.style.display='';W.style.gridTemplateColumns='';W.style.columnGap='';W.style.rowGap='';W.style.columnCount='';W.style.columnGap='';W.style.columnFill='';W.style.alignItems='';W.style.width='';noToday=false;PFON=false;if(sp)gridSplit=false;renderMonth()});return}
-  W.style.zoom=Math.max(bs,.1);for(let k=0;k<6;k++){const r=W.getBoundingClientRect(),f=Math.min(dim[best][0]/r.width,dim[best][1]/r.height);if(f>=.995)break;{const pd=document.getElementById('padx'),m=pd&&/padding-top:([\d.]+)px/.exec(pd.textContent);if(m&&+m[1]>.5&&mview==='grid'){const v=+m[1]*.6;pd.textContent='body.fitp #mWrap .gc{padding-top:'+v+'px!important;padding-bottom:'+v+'px!important}';continue}}bs*=f*.99;if(mview==='grid'&&best==='landscape')W.style.width=Math.floor(dim[best][0]/bs)+'px';W.style.zoom=Math.max(bs,.05)}
+  W.style.zoom=Math.max(bs,.1);for(let k=0;k<6;k++){const r=W.getBoundingClientRect(),f=Math.min(dim[best][0]/r.width,dim[best][1]/r.height);if(f>=.995)break;{const pd=document.getElementById('padx'),m=pd&&/padding-top:([\d.]+)px/.exec(pd.textContent);if(m&&+m[1]>.5&&mview==='grid'){const v=+m[1]*.6;pd.textContent='body.fitp #mWrap td{padding-top:'+v+'px!important;padding-bottom:'+v+'px!important}';continue}}bs*=f*.99;if(mview==='grid'&&best==='landscape')W.style.width=Math.floor(dim[best][0]/bs)+'px';W.style.zoom=Math.max(bs,.05)}
   const st=document.createElement('style');st.textContent='@media print{@page{size:A4 '+best+';margin:'+(rw?'4mm':'8mm')+'}}';document.head.appendChild(st);
   const clean=()=>{document.body.classList.remove('fitp');W.classList.remove('rowp','meas');W.style.display='';W.style.gridTemplateColumns='';W.style.columnGap='';W.style.rowGap='';W.style.columnCount='';W.style.columnGap='';W.style.columnFill='';W.style.alignItems='';W.style.zoom='';W.style.width='';st.remove();{const pd=document.getElementById('padx');pd&&pd.remove()}noToday=false;PFON=false;if(sp)gridSplit=false;renderMonth();removeEventListener('afterprint',clean)};
   addEventListener('afterprint',clean);print()}
