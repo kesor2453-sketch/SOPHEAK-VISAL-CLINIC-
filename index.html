@@ -290,7 +290,7 @@ function printMonthView(img){img=img===undefined?PIMG:img;PIMG=false;PFON=true;
      for(let k=0;k<9;k++){const mid=(lo+hi)/2;pd.textContent='body.fitp #mWrap td{padding-top:'+mid+'px!important;padding-bottom:'+mid+'px!important}';if(W.offsetHeight*bs<=dim.landscape[1]*.985)lo=mid;else hi=mid}
      pd.textContent='body.fitp #mWrap td{padding-top:'+lo+'px!important;padding-bottom:'+lo+'px!important}'}}
   else{W.style.width='max-content';const w=W.offsetWidth,h=W.offsetHeight;
-  if(ORI!=='auto'||mview!=='staff'){best=ORI==='auto'?'landscape':ORI;bs=Math.min(2,dim[best][0]/w,dim[best][1]/h);
+  if(ORI!=='auto'||mview!=='staff'){best=(ORI==='auto'||mview!=='staff')?'landscape':ORI;bs=Math.min(2,dim[best][0]/w,dim[best][1]/h);
     /* ផ្ទាំងកាឡោន៖ ដាក់ផ្នែកជា ២ ជួរឈរ បើធ្វើឲ្យអក្សរធំជាង និងពេញក្រដាសជាង */
     if(mview==='grid'&&best==='landscape'&&W.querySelectorAll('.mdept').length>2){const w2=w*2+16;W.style.width=w2+'px';W.style.columnCount='2';W.style.columnGap='16px';W.style.columnFill='balance';
       const h2=W.offsetHeight,s2=Math.min(2,dim.landscape[0]/w2,dim.landscape[1]/h2);if(s2>bs*1.05)bs=s2;else{W.style.columnCount='';W.style.columnGap='';W.style.columnFill='';W.style.width='max-content'}}
