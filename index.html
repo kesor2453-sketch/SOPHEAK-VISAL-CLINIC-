@@ -244,7 +244,7 @@ document.addEventListener('drop',e=>{if(pcDrag===null)return;e.preventDefault();
   const L=pcols().slice(),m=L.splice(f,1)[0];L.splice(t,0,m);S.pcols=L;save();renderMonth()});
 function workCount(D,nm){const nd=new Date(my,mm,0).getDate(),per={},td0=ds(new Date());let tot=0,done=0;D.cols.forEach(c=>per[c.id]=0);
   for(let i=1;i<=nd;i++){const d=my+'-'+p2(mm)+'-'+p2(i);D.cols.forEach(c=>{if(get(d,D.id,c.id).includes(nm)){per[c.id]++;tot++;if(d<=td0)done++}})}return{per,tot,done}}
-let DCOL=(()=>{try{const v=+localStorage.getItem('dayCols');return v>=1&&v<=3?v:0}catch(e){return 0}})(),DORI=(()=>{try{return localStorage.getItem('dayOri')==='portrait'?'portrait':'landscape'}catch(e){return'landscape'}})(),noToday=false,ORI='auto',gridSplit=false,SPLIT=false,GAPPX=32;try{const o=JSON.parse(localStorage.getItem('deptPrintOpt')||'{}');if(typeof o.gap==='number'&&o.gap>=0&&o.gap<=300)GAPPX=o.gap}catch(e){}
+let DCOL=(()=>{try{const v=+localStorage.getItem('dayCols');return v>=1&&v<=3?v:0}catch(e){return 0}})(),DORI=(()=>{try{return localStorage.getItem('dayOri')==='portrait'?'portrait':'landscape'}catch(e){return'landscape'}})(),noToday=false,ORI='auto',gridSplit=false,SPLIT=false,GAPPX=32;try{const o=JSON.parse(localStorage.getItem('deptPrintOpt')||'{}');if(typeof o.gap==='number'&&o.gap>=0&&o.gap<=300)GAPPX=o.gap;if(o.split>=2&&o.split<=4)SPLIT=+o.split}catch(e){}
 const savePO=()=>{try{localStorage.setItem('deptPrintOpt',JSON.stringify({split:SPLIT,gap:GAPPX}))}catch(e){}};try{const v=localStorage.getItem('deptPrintOri');if(v==='portrait'||v==='landscape')ORI=v}catch(e){}
 let PVZ=1;try{PVZ=Math.min(1.6,Math.max(.6,+localStorage.getItem('deptPvZoom')||1))}catch(e){}
 const syncZ=()=>{document.getElementById('app').style.zoom=PVZ===1?'':PVZ;document.querySelectorAll('.zlbl').forEach(x=>x.textContent=Math.round(PVZ*100)+'%')};
@@ -292,7 +292,7 @@ function printMonthView(img){img=img===undefined?PIMG:img;PIMG=false;PFON=true;
   else{W.style.width='max-content';const w=W.offsetWidth,h=W.offsetHeight;
   if(ORI!=='auto'||mview!=='staff'){best=(ORI==='auto'||mview!=='staff')?'landscape':ORI;bs=Math.min(2,dim[best][0]/w,dim[best][1]/h);
     /* ផ្ទាំងកាឡោន៖ ដាក់ផ្នែកជា ២ ជួរឈរ បើធ្វើឲ្យអក្សរធំជាង និងពេញក្រដាសជាង */
-    if(mview==='grid'&&best==='landscape'&&W.querySelectorAll('.mdept').length>2){const w2=w*2+16;W.style.width=w2+'px';W.style.columnCount='2';W.style.columnGap='16px';W.style.columnFill='balance';
+    if(mview==='grid'&&best==='landscape'&&!SPLIT&&W.querySelectorAll('.mdept').length>2){const w2=w*2+16;W.style.width=w2+'px';W.style.columnCount='2';W.style.columnGap='16px';W.style.columnFill='balance';
       const h2=W.offsetHeight,s2=Math.min(2,dim.landscape[0]/w2,dim.landscape[1]/h2);if(s2>bs*1.05)bs=s2;else{W.style.columnCount='';W.style.columnGap='';W.style.columnFill='';W.style.width='max-content'}}
     /* បំពេញក្រដាស A4 ផ្ដេកឲពេញ — ពង្រីកទទឹងឲស្មើក្រដាស ហើយបន្ថែមកម្ពស់ជួរ (អក្សរមិនប្តូរទំហំ) */
     if(mview==='grid'&&best==='landscape'){bs=Math.min(bs,3)*.97*PSM;W.style.width=Math.floor(dim.landscape[0]/bs)+'px';
@@ -462,9 +462,10 @@ function renderDsplit(){const n=new Date(my,mm,0).getDate(),lab=k=>{const sz=Mat
 function renderGprint(){const n=new Date(my,mm,0).getDate(),hf=Math.ceil(n/2);$('dbox').classList.add('wide');
   $('dbox').innerHTML='<div class="dt1">🖨️ ព្រីនកាឡោនដើម · '+MN[mm-1]+' '+my+'</div>'+pkHtml()+
     '<label class="fl">ទិសដៅក្រដាស<select data-gp="ori"><option value="auto">ស្វ័យប្រវត្តិ</option><option value="portrait">បញ្ឈរ</option><option value="landscape">ផ្ដេក</option></select></label>'+
+    '<label class="fl">ចំនួនជួរ (បែងថ្ងៃពីលើចុះក្រោម)<select data-gp="rows"><option value="1">១ជួរ · 1–'+n+'</option><option value="2">២ជួរ · 1–'+Math.ceil(n/2)+' / '+(Math.ceil(n/2)+1)+'–'+n+'</option><option value="3">៣ជួរ</option><option value="4">៤ជួរ</option></select></label>'+
     '<div style="margin-top:10px;font-size:12px;color:var(--sub)">មើលជាមុន (<span id="gpOri"></span>)</div><div id="gpPv"></div>'+
     '<div style="display:flex;gap:8px;margin-top:14px;justify-content:flex-end"><button class="btn" data-dclose="1">បោះបង់</button><button class="btn p" data-dgp="1">ជ្រើសព្រីន / រូបភាព ›</button></div>';
-  $('dbox').querySelector('[data-gp="ori"]').value=ORI;fillGpPv()}
+  $('dbox').querySelector('[data-gp="ori"]').value=ORI;$('dbox').querySelector('[data-gp="rows"]').value=SPLIT||1;fillGpPv()}
 function fillGpPv(){const box=$('gpPv');if(!box||mview!=='grid')return;
   const k=[gridSplit,noToday];gridSplit=SPLIT;noToday=true;renderMonth();const html=(()=>{const c=$('mWrap').cloneNode(true),v=c.querySelector('#mViews');if(v)v.remove();return c.innerHTML})();gridSplit=k[0];noToday=k[1];renderMonth();
   box.innerHTML='<div class="pvbox"><div class="pvpage"><div class="pvin">'+html+'</div></div></div>';
@@ -488,7 +489,7 @@ function applyDlg(){
   else ok=doChange('swap',D,{...base,n1:M.n,dp2:M.dp2,d2:M.d2,c2:M.c2,n2:M.n2});
   if(ok){closeDlg();renderAll();toast('រក្សាទុករួចរាល់ ✓')}}
 $('dlg').addEventListener('change',e=>{if(e.target.dataset.pk2!==undefined){const ks=[...$('dbox').querySelectorAll('[data-pk2]')],on=ks.filter(x=>x.checked).map(x=>x.dataset.pk2);if(!on.length){e.target.checked=true;return}PSEL=on.length===ks.length?null:on;try{localStorage.setItem('deptPSel',JSON.stringify(PSEL))}catch(x){}return}const gk=e.target.dataset.gp;
-  if(gk&&M&&M.mode==='gprint'){if(gk==='ori'){ORI=e.target.value;try{localStorage.setItem('deptPrintOri',ORI)}catch(x){}syncOri()}else if(gk==='split')SPLIT=e.target.checked;else GAPPX=+e.target.value;savePO();fillGpPv();return}
+  if(gk&&M&&M.mode==='gprint'){if(gk==='ori'){ORI=e.target.value;try{localStorage.setItem('deptPrintOri',ORI)}catch(x){}syncOri()}else if(gk==='rows')SPLIT=+e.target.value>1?+e.target.value:false;else GAPPX=+e.target.value;savePO();fillGpPv();return}
   const k=e.target.dataset.m;if(!k||!M)return;const t=$('dNote');M.note=t?t.value:'';M[k]=e.target.value;if(k==='d2'||k==='c2'||k==='dp2')M.n2='';renderDlg()});
 $('dlg').addEventListener('input',e=>{if(e.target.dataset.gp==='gap'&&M&&M.mode==='gprint'){GAPPX=+e.target.value;$('gpGapV').textContent=GAPPX+'px';savePO();fillGpPv()}});
 $('dlg').addEventListener('click',e=>{const t=e.target;if(!M)return;
@@ -564,7 +565,7 @@ function sortStaff(){S.depts.forEach(D=>{if(S.staff[D.id])S.staff[D.id].sort((a,
 function renderMonthGrid(){
   const n=new Date(my,mm,0).getDate(),t=noToday?'':ds(new Date()),days=[],nw0=new Date(),started=my*12+mm<=nw0.getFullYear()*12+nw0.getMonth()+1,ge=started&&bEdit;
   for(let i=1;i<=n;i++){const d=my+'-'+p2(mm)+'-'+p2(i),w=new Date(my,mm-1,i).getDay();days.push({i,w,d,c:(w==0||w==6?'we ':'')+(d===t?'td':'')})}
-  const hf=Math.ceil(n/2),parts=gridSplit?[days.slice(0,hf),days.slice(hf)]:[days];
+  const gs=+gridSplit||0,pcn=gs>1?gs:1,per=Math.ceil(n/pcn),parts=pcn>1?Array.from({length:pcn},(_,q)=>days.slice(q*per,(q+1)*per)).filter(a=>a.length):[days];
   $('mWrap').innerHTML=dChips()+'<div class="no-p" style="color:var(--sub);font-size:12px;margin-bottom:8px">'+(started?(bEdit?'ចុចលើវេនរបស់គ្រូពេទ្យ ដើម្បីជំនួស / ដូរវេន / វេនយាមខ្លួនឯង / ផ្សេងៗ':'ចុច ✏️ កែប្រែ ដើម្បីជំនួស / ដូរវេន'):'សម្រាប់មើលប៉ុណ្ណោះ — បំពេញវេននៅ «មើលតាមថ្ងៃ (រាយឈ្មោះ)»')+'</div>'+pbks().map(b=>{
     const g=b.ds.length>1,D0=b.ds[0];
     const data=b.ds.map(D=>{const names=(S.staff[D.id]||[]).map(s=>s.n);
