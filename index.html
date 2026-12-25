@@ -266,7 +266,7 @@ function printMonthView(img){img=img===undefined?PIMG:img;PIMG=false;PFON=true;
   const dim={landscape:rw?[1080,745]:[1020,700],portrait:rw?[745,1080]:[700,1020]};let best=rw?DOR:'landscape',bs=0;
   if(rw){const nd=new Date(my,mm,0).getDate(),BK=pbks();
     const build=(a,z,L)=>(L||BK).map(b=>{const UC=ucols(b),g=b.ds.length>1,D0=b.ds[0];
-      let h='<div class="mdept" data-id="'+b.key+'" style="margin-bottom:6px"><div class="dh" style="background:'+D0.color+'"><span>'+bName(b)+'</span></div><table class="mt dt tr90"><thead><tr><th class="nmc"></th>';
+      let h='<div class="mdept" data-id="'+b.key+'" style="margin-bottom:6px"><div class="dh" style="background:'+D0.color+'"><span>'+bName(b)+' · '+MN[mm-1]+' '+my+'</span></div><table class="mt dt tr90"><thead><tr><th class="nmc"></th>';
       for(let i=a;i<=z;i++){const w=new Date(my,mm-1,i).getDay();h+='<th'+(w==0||w==6?' class="we"':'')+'>'+i+'<small style="display:block;font-weight:400">'+DW[w]+'</small></th>'}
       h+='</tr></thead><tbody>';
       UC.forEach(c=>{const DS=b.ds.filter(D=>D.cols.some(x=>x.id===c.id));if(!DS.length)return;h+='<tr><td class="nmc">'+esc(c.label)+'</td>';
@@ -516,7 +516,7 @@ function renderMonthDay(){
   if(dayDept!=='all'&&!dept(dayDept))dayDept='all';
   $('mWrap').innerHTML=dChips()+(started?'<div class="no-p" style="color:var(--sub);font-size:12px;margin:-4px 0 8px">'+(bEdit?'ចុចលើឈ្មោះគ្រូពេទ្យ ដើម្បីជំនួស / ដូរវេន / វេនយាមខ្លួនឯង / ផ្សេងៗ':'ចុច ✏️ កែប្រែ ដើម្បីជំនួស / ដូរវេន')+'</div>':'')+pbks().map(b=>{
     const UC=ucols(b),g=b.ds.length>1,D0=b.ds[0];
-    let h='<div class="mdept" data-id="'+b.key+'"><div class="dh" style="background:'+D0.color+'"><span>'+bName(b)+'</span><span>'+(canEdit?noonBtnG(b.ds):'')+(started?' <button class="nb no-p" data-bedit="1">'+(bEdit?'✅ រួចរាល់':'✏️ កែប្រែ')+'</button>':'')+'</span></div><div class="tw"><table class="mt dt"><thead><tr><th class="nmc">ថ្ងៃ</th>'+(g?'<th></th>':'')+UC.map(c=>'<th>'+esc(c.label)+'</th>').join('')+'</tr></thead><tbody>';
+    let h='<div class="mdept" data-id="'+b.key+'"><div class="dh" style="background:'+D0.color+'"><span>'+bName(b)+' · '+MN[mm-1]+' '+my+'</span><span>'+(canEdit?noonBtnG(b.ds):'')+(started?' <button class="nb no-p" data-bedit="1">'+(bEdit?'✅ រួចរាល់':'✏️ កែប្រែ')+'</button>':'')+'</span></div><div class="tw"><table class="mt dt"><thead><tr><th class="nmc">ថ្ងៃ</th>'+(g?'<th></th>':'')+UC.map(c=>'<th>'+esc(c.label)+'</th>').join('')+'</tr></thead><tbody>';
     for(let i=1;i<=n;i++){const d=my+'-'+p2(mm)+'-'+p2(i),w=new Date(my,mm-1,i).getDay(),cl=(w==0||w==6?'we ':'')+(d===t?'td':'');
       b.ds.forEach((D,k)=>{
         h+='<tr class="'+cl+(g&&k===b.ds.length-1?' dend':'')+'">'+(k===0?'<td class="nmc '+cl+'"'+(g?' rowspan="'+b.ds.length+'" style="border-bottom:2px solid #9aa7bd"':'')+'>'+i+'/'+p2(mm)+'<small style="display:block;margin:1px 0 0">'+DW[w]+'</small>'+(d===t?'<span class="tb">ថ្ងៃនេះ</span>':'')+'</td>':'')+(g?'<td class="gl" style="color:'+D.color+';background:'+D.color+'18">'+D.icon+' '+esc(D.name)+'</td>':'')+
@@ -575,7 +575,7 @@ function renderMonthGrid(){
           return '<td class="'+x.c+'"><div class="gc"'+(cs.length?' style="background:'+pc+';color:'+ink(pc)+'"':'')+'>'+cs.map(c=>ge?'<span class="gpk" data-pk="1" data-n="'+esc(nm)+'" data-d="'+x.d+'" data-dp="'+D.id+'" data-c="'+c.id+'">'+esc(c.label)+'</span>':esc(c.label)).join('/')+'</div></td>'}).join('')+'</tr>'});
         if(!o.names.length)h+='<tr><td class="nmc" colspan="'+(sub.length+1)+'" style="color:var(--sub)">មិនទាន់មានឈ្មោះ — បន្ថែមនៅផ្ទាំង «បុគ្គលិក»</td></tr>'});
       return h+'</tbody></table>'};
-    const dh='<div class="dh" style="background:'+D0.color+'"><span>'+bName(b)+'</span>'+(started?'<span><button class="nb no-p" data-bedit="1">'+(bEdit?'✅ រួចរាល់':'✏️ កែប្រែ')+'</button></span>':'')+'</div>';
+    const dh='<div class="dh" style="background:'+D0.color+'"><span>'+bName(b)+' · '+MN[mm-1]+' '+my+'</span>'+(started?'<span><button class="nb no-p" data-bedit="1">'+(bEdit?'✅ រួចរាល់':'✏️ កែប្រែ')+'</button></span>':'')+'</div>';
     return parts.map((sub,k)=>(k?'<div class="cut" style="height:'+GAPPX+'px"><div style="border-top:2px dashed #9aa7bd;position:relative;top:50%"></div></div>':'')+'<div class="mdept" data-id="'+b.key+'">'+dh+'<div class="tw">'+tbl(sub)+'</div></div>').join('')}).join('');
 }
 
@@ -592,7 +592,7 @@ function renderMonthStaff(){
     const on=D.cols.filter(c=>get(d,D.id,c.id).includes(pName));tot+=on.length;if(d<=tdy)dn+=on.length;
     rows+='<tr class="'+cl+'"><td class="nmc '+cl+'">'+i+'/'+p2(mm)+'<small style="display:block;margin:1px 0 0">'+DW[w]+'</small>'+(d===t?'<span class="tb">ថ្ងៃនេះ</span>':'')+'</td>'+D.cols.map(c=>{const a=on.includes(c);
       return '<td><div class="tg'+(pEdit?'':' lk')+'"'+(pEdit?' data-tg="'+c.id+'" data-d="'+d+'" data-dp="'+D.id+'"':'')+(a?' style="background:'+pc+';color:'+ink(pc)+';border:1px solid '+pc+'">✓':'>')+'</div></td>'}).join('')+(pShow?pcols().map(x=>pcCell(D.id,pName,d,x,A,on.map(c=>getN(d,D.id,c.id).map(y=>y.x).join(' ; ')).filter(Boolean).join(' ; '),pEdit)).join(''):'')+'</tr>'}
-  $('mWrap').innerHTML='<div class="mdept" data-id="'+D.id+'"><div class="dh" style="background:'+D.color+'"><span style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap">'+D.icon+' '+esc(D.name)+' · <button class="nb no-p" data-pstep="-1" title="ឈ្មោះមុន">◀</button><b data-pback="1" style="cursor:pointer" title="ចុចដើម្បីជ្រើសឈ្មោះផ្សេង">'+esc(pName)+'</b><button class="nb no-p" data-pstep="1" title="ឈ្មោះបន្ទាប់">▶</button> · សរុប '+tot+' វេន</span><span>'+noonBtn(D)+' <button class="nb no-p" data-pshow="1">'+(pShow?'🙈 លាក់ជួរព្រីន':'👁 បង្ហាញជួរព្រីន')+'</button> <button class="nb no-p" data-pedit="1">'+(pEdit?'✅ រួចរាល់':'✏️ កែប្រែ')+'</button></span></div>'+(pShow?pcBlock():'')+'<div class="tw"><table class="mt dt"><thead><tr><th class="nmc">ថ្ងៃ</th>'+
+  $('mWrap').innerHTML='<div class="mdept" data-id="'+D.id+'"><div class="dh" style="background:'+D.color+'"><span style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap">'+D.icon+' '+esc(D.name)+' · <button class="nb no-p" data-pstep="-1" title="ឈ្មោះមុន">◀</button><b data-pback="1" style="cursor:pointer" title="ចុចដើម្បីជ្រើសឈ្មោះផ្សេង">'+esc(pName)+'</b><button class="nb no-p" data-pstep="1" title="ឈ្មោះបន្ទាប់">▶</button> · '+MN[mm-1]+' '+my+' · សរុប '+tot+' វេន</span><span>'+noonBtn(D)+' <button class="nb no-p" data-pshow="1">'+(pShow?'🙈 លាក់ជួរព្រីន':'👁 បង្ហាញជួរព្រីន')+'</button> <button class="nb no-p" data-pedit="1">'+(pEdit?'✅ រួចរាល់':'✏️ កែប្រែ')+'</button></span></div>'+(pShow?pcBlock():'')+'<div class="tw"><table class="mt dt"><thead><tr><th class="nmc">ថ្ងៃ</th>'+
     D.cols.map(c=>'<th>'+esc(c.label)+'</th>').join('')+(pShow?pcols().map(x=>'<th class="pcx">'+esc(x)+'</th>').join(''):'')+'</tr></thead><tbody>'+rows+'</tbody>'+statFoot(D,tot,dn,A,n)+'</table></div></div>';
 }
 
