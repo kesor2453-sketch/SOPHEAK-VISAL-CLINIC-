@@ -185,7 +185,7 @@ const col=(dp,n)=>{let s=(S.staff[dp]||[]).find(x=>x.n===n);if(!s&&sibHas(dp,n))
 const ink=h=>{const m=/^#(..)(..)(..)$/.exec(h);if(!m)return '#1c2430';return (.299*parseInt(m[1],16)+.587*parseInt(m[2],16)+.114*parseInt(m[3],16))>150?'#1c2430':'#fff'};
 const nmSt=(dp,n)=>{const c=col(dp,n);return c?'background:'+c+';color:'+ink(c)+';border-color:'+c:''};
 const pill=(D,n,x,at)=>{const c=col(D.id,n);return '<span class="pp"'+(at?' '+at:'')+' style="'+(c?'background:'+c+';color:'+ink(c):'background:'+D.color+'1f')+'">'+lab(D.id,n)+(x||'')+'</span>'};
-const BUILD='20261225a';let STALE=false;try{$('bld').textContent='v'+BUILD}catch(e){}let LAST={};const snapK=()=>{const o={};Object.keys(S).forEach(k=>o[k]=JSON.stringify(S[k]));return o};
+const BUILD='20261226a';let STALE=false;try{$('bld').textContent='v'+BUILD}catch(e){}let LAST={};const snapK=()=>{const o={};Object.keys(S).forEach(k=>o[k]=JSON.stringify(S[k]));return o};
 /* សរសេរតែផ្នែក (key) ណាដែលបានកែប៉ុណ្ណោះ — ការពារឧបករណ៍ផ្សេងដែលទិន្នន័យចាស់ សរសេរជាន់លើផ្នែក/បុគ្គលិកថ្មី */
 function wr(){const cur=snapK(),ch={};Object.keys(cur).forEach(k=>{if(LAST[k]!==cur[k])ch[k]=S[k]});LAST=cur;if(!Object.keys(ch).length)return Promise.resolve();return updateDoc(ref,ch).catch(e=>{if(e&&e.code==='not-found')return setDoc(ref,S);throw e})}
 function save(){if(CI||ME||STALE)return;if(USE_FB){try{const kb=Math.round(new Blob([JSON.stringify(S)]).size/1024);if(kb>850)toast('⚠ ទិន្នន័យធំ '+kb+' KB (ជិតកំណត់ 1024 KB)')}catch(e){}{let ok=0;setTimeout(()=>{if(!ok)toast('⚠ មិនទាន់ផ្ញើទៅ server (អ៊ីនធឺណិត/Rules?) — ឧបករណ៍ផ្សេងមិនទាន់ឃើញ',12000)},6000);wr().then(()=>{ok=1;toast('☁ រក្សាទុកលើ server រួចរាល់ ✓')}).catch(e=>{let kb='?';try{kb=Math.round(new Blob([JSON.stringify(S)]).size/1024)}catch(_){}toast('⚠ មិនអាចរក្សាទុក ('+kb+' KB)៖ '+(e.code||'')+' '+e.message,12000)})}}else try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){toast('⚠ '+e.message)}}
@@ -286,8 +286,8 @@ function printMonthView(img){img=img===undefined?PIMG:img;PIMG=false;PFON=true;
     const mx=Math.max(...SC.map(x=>x.sc)),cd=SC.filter(x=>x.sc>=mx*.9),pk=(cd.filter(x=>x.wb).sort((a,b)=>b.sc-a.sc)[0])||cd.sort((a,b)=>b.sc-a.sc)[0];bs=pk.sc;bk=pk.R;bg=pk.g;
     W.innerHTML=mk(bk);fit(bg);bs=Math.min(bs,3)*.97*PSM;
     /* បំពេញក្រដាស A4 ផ្ដេកពេញកម្ពស់ — បើទទឹងជាកត្តាកំណត់ ដាក់ចន្លោះឈរក្នុងប្រអប់ឈ្មោះបន្ថែម (ទទឹងមិនប្តូរ) */
-    {const pd=document.createElement('style');pd.id='padx';document.head.appendChild(pd);let lo=0,hi=160;
-     for(let k=0;k<11;k++){const mid=(lo+hi)/2;pd.textContent='body.fitp #mWrap td{padding-top:'+mid+'px!important;padding-bottom:'+mid+'px!important}';if(W.offsetHeight*bs<=dim[DOR][1]*.985)lo=mid;else hi=mid}
+    {const pd=document.createElement('style');pd.id='padx';document.head.appendChild(pd);let lo=0,hi=10;
+     for(let k=0;k<9;k++){const mid=(lo+hi)/2;pd.textContent='body.fitp #mWrap td{padding-top:'+mid+'px!important;padding-bottom:'+mid+'px!important}';if(W.offsetHeight*bs<=dim[DOR][1]*.985)lo=mid;else hi=mid}
      pd.textContent='body.fitp #mWrap td{padding-top:'+lo+'px!important;padding-bottom:'+lo+'px!important}'}}
   else{W.style.width='max-content';const w=W.offsetWidth,h=W.offsetHeight;
   if(ORI!=='auto'||mview!=='staff'){best=(ORI==='auto'||mview!=='staff')?'landscape':ORI;bs=Math.min(2,dim[best][0]/w,dim[best][1]/h);
