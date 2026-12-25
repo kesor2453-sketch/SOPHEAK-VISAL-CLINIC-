@@ -286,8 +286,8 @@ function printMonthView(img){img=img===undefined?PIMG:img;PIMG=false;PFON=true;
     const mx=Math.max(...SC.map(x=>x.sc)),cd=SC.filter(x=>x.sc>=mx*.9),pk=(cd.filter(x=>x.wb).sort((a,b)=>b.sc-a.sc)[0])||cd.sort((a,b)=>b.sc-a.sc)[0];bs=pk.sc;bk=pk.R;bg=pk.g;
     W.innerHTML=mk(bk);fit(bg);bs=Math.min(bs,3)*.97*PSM;
     /* បំពេញក្រដាស A4 ផ្ដេកពេញកម្ពស់ — បើទទឹងជាកត្តាកំណត់ ដាក់ចន្លោះឈរក្នុងប្រអប់ឈ្មោះបន្ថែម (ទទឹងមិនប្តូរ) */
-    {const pd=document.createElement('style');pd.id='padx';document.head.appendChild(pd);let lo=0,hi=60;
-     for(let k=0;k<9;k++){const mid=(lo+hi)/2;pd.textContent='body.fitp #mWrap td{padding-top:'+mid+'px!important;padding-bottom:'+mid+'px!important}';if(W.offsetHeight*bs<=dim[DOR][1]*.985)lo=mid;else hi=mid}
+    {const pd=document.createElement('style');pd.id='padx';document.head.appendChild(pd);let lo=0,hi=160;
+     for(let k=0;k<11;k++){const mid=(lo+hi)/2;pd.textContent='body.fitp #mWrap td{padding-top:'+mid+'px!important;padding-bottom:'+mid+'px!important}';if(W.offsetHeight*bs<=dim[DOR][1]*.985)lo=mid;else hi=mid}
      pd.textContent='body.fitp #mWrap td{padding-top:'+lo+'px!important;padding-bottom:'+lo+'px!important}'}}
   else{W.style.width='max-content';const w=W.offsetWidth,h=W.offsetHeight;
   if(ORI!=='auto'||mview!=='staff'){best=(ORI==='auto'||mview!=='staff')?'landscape':ORI;bs=Math.min(2,dim[best][0]/w,dim[best][1]/h);
