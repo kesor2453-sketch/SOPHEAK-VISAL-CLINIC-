@@ -16,7 +16,7 @@
 .hero h2{margin:10px 0 0;font-size:22px;letter-spacing:.5px}
 .hero p{margin:2px 0 0;color:var(--dim)}
 .tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:18px}
-@media(min-width:760px){.tiles{grid-template-columns:repeat(4,1fr)}}
+@media(min-width:760px){.tiles{grid-template-columns:repeat(5,1fr)}}
 a.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;min-height:170px;padding:18px 12px;border-radius:20px;text-decoration:none;color:#fff;box-shadow:0 6px 18px rgba(20,25,40,.12);transition:transform .12s}
 a.tile:active{transform:scale(.97)}
 a.tile .ic{font-size:46px;line-height:1}
@@ -26,6 +26,7 @@ a.tile small{opacity:.9;font-size:12.5px;line-height:1.35}
 .t2{background:linear-gradient(135deg,#d9480f,#f08c4a)}
 .t3{background:linear-gradient(135deg,#c2255c,#e66b9b)}
 .t4{background:linear-gradient(135deg,#2b8a3e,#51b26a)}
+.t5{background:linear-gradient(135deg,#5f3dc4,#8c6ff0)}
 </style>
 </head>
 <body>
@@ -41,7 +42,8 @@ const T = {
   sub: { km: 'ឧបករណ៍ការងារប្រចាំថ្ងៃ', en: 'Daily clinical tools', fr: 'Outils cliniques du quotidien' },
   disc: { km: 'ទិន្នន័យអ្នកជំងឺនៅលើឧបករណ៍នេះប៉ុណ្ណោះ មិនផ្ញើទៅណាទេ។', en: 'Patient data stays on this device only.', fr: 'Les données patient restent sur cet appareil.' },
   tiles: [
-    { href: '../echo/', ic: '🩻', cls: 't1', t: { km: 'អេកូ', en: 'Ultrasound', fr: 'Échographie' }, s: { km: 'របាយការណ៍អេកូ ១១៦ គំរូ', en: '116 report templates', fr: '116 modèles de compte rendu' } },
+    { href: '../echo/#cat=all', ic: '🩻', cls: 't1', t: { km: 'អេកូ', en: 'Ultrasound', fr: 'Échographie' }, s: { km: 'របាយការណ៍អេកូ ១១៦ គំរូ', en: '116 report templates', fr: '116 modèles de compte rendu' } },
+    { href: '../echo/#cat=xray', ic: '🦴', cls: 't5', t: { km: 'X-ray', en: 'X-ray', fr: 'Radiographie' }, s: { km: 'ទ្រូង • ឆ្អឹងបាក់ ១៥ គំរូ', en: 'Chest • Fractures, 15 templates', fr: 'Thorax • Fractures, 15 modèles' } },
     { href: '../wound/', ic: '🩹', cls: 't2', t: { km: 'លាងរបួស', en: 'Wound dressing', fr: 'Pansement' }, s: { km: 'កត់ត្រា • មគ្គុទ្ទេសក៍ • ការណែនាំ', en: 'Record • Guide • Patient advice', fr: 'Fiche • Guide • Conseils' } },
     { href: '../edd/', ic: '🤰', cls: 't3', t: { km: 'គណនាថ្ងៃគ្រប់ខែ', en: 'Due date', fr: 'Terme (DPA)' }, s: { km: 'DDR • អេកូ CRL • អាយុគភ៌', en: 'LMP • CRL scan • Gestational age', fr: 'DDR • LCC • Âge gestationnel' } },
     { href: '../tx/', ic: '💊', cls: 't4', t: { km: 'ការព្យាបាល', en: 'Treatment', fr: 'Traitement' }, s: { km: 'មគ្គុទ្ទេសក៍ព្យាបាលតាមជំងឺ', en: 'Treatment guide by disease', fr: 'Guide thérapeutique par maladie' } }

@@ -145,6 +145,7 @@ svg.us{width:100%;height:auto;display:block;border-radius:12px;background:#000}
 <script src="i18n.js"></script>
 <script src="tpl_fr.js"></script>
 <script src="tpl_km.js"></script>
+<script src="xray.js"></script>
 <script src="images.js"></script>
 <script src="illus.js"></script>
 <script>
@@ -179,9 +180,12 @@ const CAT_SHORT = {
   all:['📋','ទាំងអស់','All','Tous'], normal:['✅','ធម្មតា','Normal','Normal'], ob:['🤰','សម្ភព','Obstetric','Obstétrique'], liver:['🟤','ថ្លើម','Liver','Foie'],
   uro:['🫘','តម្រងនោម','Urinary','Urinaire'], gyn:['♀️','រោគស្ត្រី','Gynae','Gynéco'], gi:['🌀','ពោះ','Abdomen/GI','Abdomen'], breast:['🎀','សុដន់-ទីរ៉ូអ៊ីត','Breast/Thyroid','Sein/Thyroïde'],
   vasc:['🩸','Doppler','Doppler','Doppler'], scrotum:['♂️','ពងស្វាស','Scrotum','Scrotum'], neck:['🔘','ក','Neck','Cou'], chest:['🫁','ទ្រូង-FAST','Chest/FAST','Thorax/FAST'],
-  peds:['👶','កុមារ','Pediatric','Pédiatrie'], msk:['💪','សាច់ដុំ','MSK','MSK'], misc:['➕','ផ្សេងៗ','Misc','Divers']
+  peds:['👶','កុមារ','Pediatric','Pédiatrie'], msk:['💪','សាច់ដុំ','MSK','MSK'], misc:['➕','ផ្សេងៗ','Misc','Divers'], xray:['🦴','X-ray','X-ray','Radio']
 };
 let catF = (()=>{ try{ return localStorage.getItem('sono_catf')||'all'; }catch(e){ return 'all'; } })();
+{ const m=(location.hash.match(/cat=(\w+)/)||[])[1]; if(m && (m==='all'||CATS.some(c=>c[0]===m))) catF=m; }
+addEventListener('hashchange',()=>{ const m=(location.hash.match(/cat=(\w+)/)||[])[1]; if(m && (m==='all'||CATS.some(c=>c[0]===m))){ catF=m; try{localStorage.setItem('sono_catf',catF);}catch(e){} renderList(); document.body.classList.remove('editing'); } });
+function sigTxt(){ return cur&&cur.cat==='xray' ? XSIG[LANG]||XSIG.en : rl().sig; }
 function setCat(k){ catF = (catF===k && k!=='all') ? 'all' : k; try{localStorage.setItem('sono_catf',catF);}catch(e){} renderList(); $('#side').scrollTop=0; }
 function renderList(){
   const q = $('#q').value.trim().toLowerCase();
@@ -346,7 +350,7 @@ function fitOut(){const o=$('#out');if(!o)return;o.style.height='auto';o.style.h
 window.addEventListener('resize',fitOut);
 function fullOut(){let d=$('#dlgOut');if(!d){d=document.createElement('dialog');d.id='dlgOut';document.body.appendChild(d)}
   const txt=$('#out').value;const [head,...rest]=txt.split('\n\n');const body=boldLabels(esc(rest.join('\n\n')));
-  d.innerHTML=`<div class="bar" style="justify-content:flex-end;gap:8px;position:sticky;top:0;background:#fff;padding-bottom:8px"><button class="primary" onclick="copyOut()">${tr('copy')}</button><button class="primary" onclick="dlgOut.close();printOut()">${tr('print')}</button><button onclick="dlgOut.close()">✕</button></div><div class="paper"><div class="ph"><b>${esc(S.clinic||'')}</b><div>${esc(S.addr||'')}</div></div><div class="pb">${esc(head)}</div><div class="pb">${body}</div><div class="sig">${esc(rl().sig)}<br><br><br>${esc(S.doc||'..............................')}</div></div>`;
+  d.innerHTML=`<div class="bar" style="justify-content:flex-end;gap:8px;position:sticky;top:0;background:#fff;padding-bottom:8px"><button class="primary" onclick="copyOut()">${tr('copy')}</button><button class="primary" onclick="dlgOut.close();printOut()">${tr('print')}</button><button onclick="dlgOut.close()">✕</button></div><div class="paper"><div class="ph"><b>${esc(S.clinic||'')}</b><div>${esc(S.addr||'')}</div></div><div class="pb">${esc(head)}</div><div class="pb">${body}</div><div class="sig">${esc(sigTxt())}<br><br><br>${esc(S.doc||'..............................')}</div></div>`;
   d.showModal()}
 function refresh(){
   if(!manual) $('#out').value = patHeader()+'\n\n'+reportBody();
@@ -387,7 +391,7 @@ function printOut(){
   const body=boldLabels(esc(rest.join('\n\n')));
   $('#printArea').innerHTML=`<div class="ph"><b>${esc(S.clinic||'')}</b>${esc(S.addr||'')}</div>
     <div class="body" style="margin-bottom:10px">${esc(head)}</div><div class="body">${body}</div>
-    <div class="sig">${esc(rl().sig)}<br><br><br>${esc(S.doc||'..............................')}</div>`;
+    <div class="sig">${esc(sigTxt())}<br><br><br>${esc(S.doc||'..............................')}</div>`;
   setTimeout(()=>window.print(),50);
 }
 
