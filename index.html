@@ -384,7 +384,7 @@ function addEdit(el){
 }
 
 /* ---------- MONTH (staff as rows, departments stacked) ---------- */
-$('mPrev').onclick=()=>{bEdit=false;mm--;if(mm<1){mm=12;my--}renderMonth()};$('mNext').onclick=()=>{bEdit=false;mm++;if(mm>12){mm=1;my++}renderMonth()};
+$('mPrev').onclick=()=>{bEdit=false;mm--;if(mm<1){mm=12;my--}fxView(my,mm);renderMonth()};$('mNext').onclick=()=>{bEdit=false;mm++;if(mm>12){mm=1;my++}fxView(my,mm);renderMonth()};
 $('mToday').onclick=()=>{bEdit=false;const n=new Date();my=n.getFullYear();mm=n.getMonth()+1;renderMonth()};
 const sh=c=>({c1:'ព',c2:'រ',c3:'យ'}[c.id]||c.label.charAt(0));
 $('mv1').onclick=()=>{mview='day';renderMonth()};function pPick(dp){const L=(S.staff[dp]||[]).map(x=>x.n).sort(nameCmp);if(!L.length)return null;try{const q=JSON.parse(localStorage.getItem('deptPLast')||'{}');if(q[dp]&&L.includes(q[dp]))return q[dp];const m=JSON.parse(localStorage.getItem('deptCiMe')||'null');if(m&&m.n){const n=m.n.indexOf('|')>=0?m.n.slice(m.n.indexOf('|')+1):m.n;if(L.includes(n))return n}}catch(e){}return L[0]}
@@ -787,6 +787,7 @@ function fxRun(pl){S.fxMonths=pl.months;S.fxm=S.fxm||{};(pl.sk||[]).forEach(o=>f
   pl.add.forEach(o=>{const d=o[0],dp=o[1],cid=o[2],n=o[3],l=get(d,dp,cid);if(!l.includes(n))setL(d,dp,cid,l.concat(n));const k=key(dp,cid),m=S.fxm[d]=S.fxm[d]||{};if(!(m[k]||[]).includes(n))m[k]=(m[k]||[]).concat(n)})}
 let fxHealAt=0;
 function fxHeal(){if(CI||ME||Date.now()-fxHealAt<8000)return;fxHealAt=Date.now();try{const pl=fxPlan();if(pl.add.length||pl.rem.length){fxRun(pl);save();renderAll()}}catch(e){}}
+function fxView(y,m){if(CI||ME)return;try{const n0=new Date(),lim=n0.getFullYear()*12+n0.getMonth()+1+3,k=y+'-'+p2(m);if(y*12+m<=lim||(S.fxMonths||[]).includes(k))return;const pl=fxPlan(k);if(pl.add.length||pl.rem.length){fxRun(pl);save();toast('បំពេញវេនថេរ '+MN[m-1]+' '+y+' ✓ +'+pl.add.length)}}catch(e){}}
 function fxAuto(){const pl=fxPlan();if(pl.add.length||pl.rem.length){fxRun(pl);toast('កែតាមកាឡោនដែរ ✓ +'+pl.add.length+' / −'+pl.rem.length)}}
 const fxxSel={};
 const fxExLbl=(D,x)=>{const k=x.indexOf('|');return k<0?fmtD(x):fmtD(x.slice(0,k))+' · '+((D.cols.find(c=>c.id===x.slice(k+1))||{}).label||'')};
@@ -808,7 +809,7 @@ function renderFx(){
 }
 $('fxChips').onclick=e=>{const c=e.target.closest('.chip');if(c){staffDept=c.dataset.dp;renderStaff()}};
 $('fxEditBtn').style.display='none';
-$('fxPrev').onclick=()=>{fxm--;if(fxm<1){fxm=12;fxy--}renderFx()};$('fxNext').onclick=()=>{fxm++;if(fxm>12){fxm=1;fxy++}renderFx()};
+$('fxPrev').onclick=()=>{fxm--;if(fxm<1){fxm=12;fxy--}fxView(fxy,fxm);renderFx()};$('fxNext').onclick=()=>{fxm++;if(fxm>12){fxm=1;fxy++}fxView(fxy,fxm);renderFx()};
 $('fxList').onclick=e=>{if(e.target.dataset.fxo!==undefined){const k=+e.target.dataset.fxo;fxOpen=fxOpen===k?-1:k;fxPick=false;renderStaff();return}if(e.target.dataset.fxxd){const s=(S.staff[staffDept]||[])[+e.target.dataset.i];if(s&&s.fx){fxChg(s);s.fx.extra=(s.fx.extra||[]).filter(x=>x!==e.target.dataset.fxxd);fxAuto();save();renderStaff()}return}
   const p=e.target.dataset.fxp;if(!p)return;const D=dept(staffDept),s=(S.staff[staffDept]||[])[+e.target.dataset.i];if(!D||!s)return;
   if(p==='pick'){fxPick=!fxPick;renderStaff();return}
